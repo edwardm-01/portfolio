@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://edward-mutethia.netlify.app/sitemap.xml
