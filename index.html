@@ -3,8 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Edward's Portfolio - Software Engineer specializing in building reliable, scalable digital solutions for businesses">
-    <title>Edward | Software Engineer</title>
+    <meta name="description" content="Edward M. provides IT support, networking, Linux systems administration and practical software development solutions for businesses.">
+    <meta property="og:title" content="Edward M. | IT Professional &amp; Software Developer">
+    <meta property="og:description" content="Edward M. provides IT support, networking, Linux systems administration and practical software development solutions for businesses.">
+    <meta property="og:type" content="website">
+    <title>Edward M. | IT Professional &amp; Software Developer</title>
+    <script src="js/theme-init.js"></script>
     <link rel="stylesheet" href="css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,11 +21,10 @@
     <div class="container">
         <a href="index.html" class="logo">
             <i class="fas fa-code"></i>
-            <span>Edward</span>
+            <span>Edward M.</span>
         </a>
         <div class="nav-links" id="navLinks">
             <a href="index.html" class="nav-link">Home</a>
-            <a href="pages/blog.html" class="nav-link">Blog</a>
             <a href="#about" class="nav-link">About</a>
             <a href="#projects" class="nav-link">Projects</a>
             <a href="#contact" class="nav-link">Contact</a>
@@ -30,8 +33,11 @@
             <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
                 <i class="fas fa-moon"></i>
             </button>
+            <a class="github-link" href="https://github.com/edwardmutethia/" target="_blank" rel="noopener noreferrer" aria-label="Visit Edward on GitHub">
+                <i class="fab fa-github" aria-hidden="true"></i>
+            </a>
         </div>
-        <button class="mobile-menu-toggle" id="mobileToggle" aria-label="Toggle menu">
+        <button class="mobile-menu-toggle" id="mobileToggle" type="button" aria-label="Open navigation menu" aria-controls="navLinks" aria-expanded="false">
             <i class="fas fa-bars"></i>
         </button>
     </div>
@@ -48,11 +54,9 @@
             <div class="hero-text">
                 <span class="hero-greeting"><span class="pulse-dot"></span>Hello, I'm</span>
                 <h1 class="hero-name">Edward</h1>
-                <h2 class="hero-title">Software Engineer</h2>
+                <h2 class="hero-title">IT Professional &amp; Software Developer</h2>
                 <p class="hero-description">
-                    I help businesses build reliable, scalable digital products that drive growth. 
-                    From concept to deployment, I deliver solutions that work — on time, on budget, 
-                    and built to scale with your ambitions.
+                    I help businesses solve technology challenges through reliable IT support, networking, systems administration and practical software development. From maintaining IT infrastructure to building digital solutions, I turn technology into practical business value.
                 </p>
                 <div class="hero-buttons">
                     <a href="#contact" class="btn btn-primary">
@@ -64,60 +68,34 @@
                 </div>
                 <div class="hero-stats">
                     <div class="stat">
-                        <span class="stat-number" data-count="10">0</span>
-                        <span class="stat-label">Projects Completed</span>
+                        <span class="stat-number">IT</span>
+                        <span class="stat-label">Support &amp; Infrastructure</span>
                     </div>
                     <div class="stat">
-                        <span class="stat-number" data-count="2">0</span>
-                        <span class="stat-label">Years Experience</span>
+                        <span class="stat-number">Dev</span>
+                        <span class="stat-label">Software Development</span>
                     </div>
                     <div class="stat">
-                        <span class="stat-number" data-count="10">0</span>
-                        <span class="stat-label">Happy Clients</span>
+                        <span class="stat-number">Biz</span>
+                        <span class="stat-label">Technology Solutions</span>
                     </div>
                 </div>
             </div>
             <div class="hero-image">
                 <div class="profile-card">
-                    <div class="profile-glow"></div>
                     <div class="profile-avatar">
-                        <img src="img/profile.png" alt="Edward">
+                        <img src="img/head-shot.jpg" alt="Edward M." width="440" height="398">
                     </div>
                     <div class="profile-info">
-                        <span class="profile-name">Edward</span>
-                        <span class="profile-role">Software Engineer</span>
+                        <span class="profile-name">Edward M.</span>
+                        <span class="profile-role">IT Professional &amp; Software Developer</span>
                     </div>
                     <div class="profile-badges">
-                        <span class="badge badge-java">Java</span>
-                        <span class="badge badge-spring">Spring</span>
-                        <span class="badge badge-cloud">Cloud</span>
+                        <span class="badge badge-linux">Linux</span>
+                        <span class="badge badge-networking">Networking</span>
+                        <span class="badge badge-go">Go</span>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="section section-video" id="pitch">
-    <div class="container">
-        <div class="section-header">
-            <span class="section-tag">Pitch</span>
-            <h2>Watch My Introduction</h2>
-            <p>A quick overview of what I do and how I can help</p>
-        </div>
-        <div class="video-wrapper">
-            <div class="video-container">
-                <iframe id="pitchVideo" src="https://www.youtube.com/embed/UldaND7ug6I?rel=0" title="Pitch Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-            </div>
-            <div class="video-info">
-                <h3>What I Do</h3>
-                <p>I build scalable backend systems, design elegant APIs, and create cloud-native applications that solve real business problems. Watch this quick pitch to understand my approach and expertise.</p>
-                <ul class="video-highlights">
-                    <li><i class="fas fa-check-circle"></i> End-to-end product development</li>
-                    <li><i class="fas fa-check-circle"></i> Cloud architecture & DevOps</li>
-                    <li><i class="fas fa-check-circle"></i> API design & system integration</li>
-                    <li><i class="fas fa-check-circle"></i> Security best practices & scalability</li>
-                </ul>
             </div>
         </div>
     </div>
@@ -127,45 +105,44 @@
     <div class="container">
         <div class="section-header">
             <span class="section-tag">About</span>
-            <h2>Turning Ideas Into Reality</h2>
+            <h2>Building Digital Solutions &amp; IT Infrastructure</h2>
             <p>Get to know me better</p>
         </div>
         <div class="about-grid">
             <div class="about-text">
                 <p>
-                    I help businesses turn ideas into reliable, scalable digital products. From startups to 
-                    enterprises, I deliver end-to-end solutions that drive growth, reduce operational costs, 
-                    and create lasting competitive advantages.
+                    I'm an IT professional and software developer passionate about solving real-world problems through technology. I help businesses establish reliable IT infrastructure, streamline operations, strengthen their digital presence and build practical software solutions.
                 </p>
                 <p>
-                    My approach is simple: understand your business goals first, then apply the right 
-                    technology to achieve them. I focus on building systems that are not just technically 
-                    sound, but also aligned with your long-term vision — on time, on budget, and built to scale.
+                    My experience spans IT support, computer systems, networking, Linux administration and full-stack web development. I combine technical troubleshooting with software development to deliver reliable, maintainable solutions aligned with business needs.
+                </p>
+                <p>
+                    Whether I'm developing a business website, configuring a network or building backend applications, my focus is on solving problems efficiently and creating lasting value.
                 </p>
                 <div class="about-highlights">
                     <div class="highlight-item">
-                        <i class="fas fa-server"></i>
-                        <span>Backend Architecture</span>
-                    </div>
-                    <div class="highlight-item">
-                        <i class="fas fa-cloud"></i>
-                        <span>Cloud Deployment</span>
-                    </div>
-                    <div class="highlight-item">
-                        <i class="fas fa-database"></i>
-                        <span>Database Design</span>
-                    </div>
-                    <div class="highlight-item">
-                        <i class="fas fa-shield-alt"></i>
-                        <span>Security Best Practices</span>
-                    </div>
-                    <div class="highlight-item">
                         <i class="fas fa-headset"></i>
-                        <span>IT Support</span>
+                        <span>IT Support &amp; Troubleshooting</span>
                     </div>
                     <div class="highlight-item">
                         <i class="fas fa-network-wired"></i>
-                        <span>Networking</span>
+                        <span>Networking &amp; Infrastructure</span>
+                    </div>
+                    <div class="highlight-item">
+                        <i class="fas fa-server"></i>
+                        <span>Linux &amp; Systems Administration</span>
+                    </div>
+                    <div class="highlight-item">
+                        <i class="fas fa-laptop-code"></i>
+                        <span>Full-Stack Web Development</span>
+                    </div>
+                    <div class="highlight-item">
+                        <i class="fas fa-code"></i>
+                        <span>Backend Development &amp; APIs</span>
+                    </div>
+                    <div class="highlight-item">
+                        <i class="fas fa-database"></i>
+                        <span>Database Management</span>
                     </div>
                 </div>
             </div>
@@ -173,12 +150,28 @@
                 <h3>Technologies I Work With</h3>
                 <div class="skills-grid">
                     <div class="skill-card">
-                        <i class="fab fa-java"></i>
-                        <span>Java 17+</span>
+                        <i class="fab fa-linux"></i>
+                        <span>Linux</span>
                     </div>
                     <div class="skill-card">
-                        <i class="fas fa-leaf"></i>
-                        <span>Spring Boot</span>
+                        <i class="fas fa-code"></i>
+                        <span>Go (Golang)</span>
+                    </div>
+                    <div class="skill-card">
+                        <i class="fab fa-python"></i>
+                        <span>Python</span>
+                    </div>
+                    <div class="skill-card">
+                        <i class="fab fa-js"></i>
+                        <span>JavaScript</span>
+                    </div>
+                    <div class="skill-card">
+                        <i class="fab fa-html5"></i>
+                        <span>HTML5</span>
+                    </div>
+                    <div class="skill-card">
+                        <i class="fab fa-css3-alt"></i>
+                        <span>CSS3</span>
                     </div>
                     <div class="skill-card">
                         <i class="fas fa-database"></i>
@@ -189,36 +182,28 @@
                         <span>Docker</span>
                     </div>
                     <div class="skill-card">
-                        <i class="fab fa-react"></i>
-                        <span>React</span>
-                    </div>
-                    <div class="skill-card">
-                        <i class="fab fa-aws"></i>
-                        <span>AWS</span>
-                    </div>
-                    <div class="skill-card">
-                        <i class="fab fa-git-alt"></i>
-                        <span>Git</span>
+                        <i class="fab fa-github"></i>
+                        <span>Git &amp; GitHub</span>
                     </div>
                     <div class="skill-card">
                         <i class="fas fa-code"></i>
                         <span>REST APIs</span>
                     </div>
                     <div class="skill-card">
-                        <i class="fas fa-project-diagram"></i>
-                        <span>Microservices</span>
-                    </div>
-                    <div class="skill-card">
-                        <i class="fas fa-bolt"></i>
+                        <i class="fas fa-database"></i>
                         <span>Redis</span>
                     </div>
                     <div class="skill-card">
-                        <i class="fab fa-linux"></i>
-                        <span>Linux</span>
+                        <i class="fas fa-server"></i>
+                        <span>KVM &amp; QEMU</span>
                     </div>
                     <div class="skill-card">
-                        <i class="fas fa-jenkins"></i>
-                        <span>CI/CD</span>
+                        <i class="fas fa-terminal"></i>
+                        <span>Bash</span>
+                    </div>
+                    <div class="skill-card">
+                        <i class="fas fa-network-wired"></i>
+                        <span>GNS3</span>
                     </div>
                 </div>
             </div>
@@ -254,78 +239,21 @@
                         <span>Youth Empowerment</span>
                     </div>
                     <div class="project-links">
-                        <a href="https://jitumeintvet.kstvet.ac.ke/" target="_blank" class="btn btn-sm btn-outline"><i class="fas fa-external-link-alt"></i> Live Demo</a>
-                        <a href="#" class="btn btn-sm btn-ghost"><i class="fab fa-github"></i> Source</a>
+                        <a href="https://jitumeintvet.kstvet.ac.ke/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline"><i class="fas fa-external-link-alt"></i> Live Demo</a>
                     </div>
                 </div>
             </div>
-            <div class="project-card">
-                <div class="project-image">
-                    <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&h=400&fit=crop" alt="E-Commerce Platform" class="project-img">
-
-                </div>
+            <div class="project-card project-card--text">
                 <div class="project-content">
                     <div class="project-header">
-                        <h3>E-Commerce Platform</h3>
-                        <span class="project-status status-live">Live</span>
+                        <h3>AgrovetOS</h3>
+                        <span class="project-status status-development">In Development</span>
                     </div>
-                    <p>End-to-end e-commerce platform that increased client revenue by 40% through seamless checkout, real-time inventory, and secure payment processing.</p>
+                    <p>A SaaS platform in development for agrovet retailers in Kenya, focused on inventory, stock management and day-to-day business operations.</p>
                     <div class="project-tags">
-                        <span>Spring Boot</span>
-                        <span>React</span>
-                        <span>PostgreSQL</span>
-                        <span>Redis</span>
-                        <span>Stripe</span>
-                    </div>
-                    <div class="project-links">
-                        <a href="#" class="btn btn-sm btn-outline"><i class="fas fa-external-link-alt"></i> Live Demo</a>
-                        <a href="#" class="btn btn-sm btn-ghost"><i class="fab fa-github"></i> Source</a>
-                    </div>
-                </div>
-            </div>
-            <div class="project-card">
-                <div class="project-image">
-                    <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?w=600&h=400&fit=crop" alt="TaskFlow API" class="project-img">
-
-                </div>
-                <div class="project-content">
-                    <div class="project-header">
-                        <h3>TaskFlow API</h3>
-                        <span class="project-status status-live">Live</span>
-                    </div>
-                    <p>Collaboration platform API that reduced team communication overhead by 60% with secure real-time messaging and role-based access.</p>
-                    <div class="project-tags">
-                        <span>Spring Boot</span>
-                        <span>JWT</span>
-                        <span>WebSocket</span>
-                        <span>Redis</span>
-                        <span>Docker</span>
-                    </div>
-                    <div class="project-links">
-                        <a href="#" class="btn btn-sm btn-outline"><i class="fas fa-external-link-alt"></i> Live Demo</a>
-                        <a href="#" class="btn btn-sm btn-ghost"><i class="fab fa-github"></i> Source</a>
-                    </div>
-                </div>
-            </div>
-            <div class="project-card">
-                <div class="project-image">
-                    <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=600&h=400&fit=crop" alt="Inventory Management System" class="project-img">
-                </div>
-                <div class="project-content">
-                    <div class="project-header">
-                        <h3>Inventory Management System</h3>
-                        <span class="project-status status-live">Live</span>
-                    </div>
-                    <p>Real-time inventory tracking system that eliminated stockouts by 90% and reduced operational costs by 35% through automated reordering and predictive analytics.</p>
-                    <div class="project-tags">
-                        <span>Spring Boot</span>
-                        <span>PostgreSQL</span>
-                        <span>Real-time</span>
-                        <span>Analytics</span>
-                    </div>
-                    <div class="project-links">
-                        <a href="#" class="btn btn-sm btn-outline"><i class="fas fa-external-link-alt"></i> Live Demo</a>
-                        <a href="#" class="btn btn-sm btn-ghost"><i class="fab fa-github"></i> Source</a>
+                        <span>Inventory</span>
+                        <span>Stock Management</span>
+                        <span>Business Operations</span>
                     </div>
                 </div>
             </div>
@@ -339,17 +267,18 @@
         <div class="section-header">
             <span class="section-tag">Contact</span>
             <h2>Let's Work Together</h2>
-            <p>Have a project in mind? Let's discuss it.</p>
+            <p>Have a project in mind or need help with your IT infrastructure, software or digital presence? Let's discuss how I can help you achieve your goals.</p>
         </div>
         <div class="contact-grid">
             <div class="contact-info">
+                <h3>Contact Information</h3>
                 <div class="contact-card">
                     <div class="contact-icon">
                         <i class="fas fa-phone"></i>
                     </div>
                     <div class="contact-details">
                         <h4>Phone</h4>
-                        <p>+254 708 194 272</p>
+                        <p><a href="tel:+254708194272">+254 708 194 272</a></p>
                     </div>
                 </div>
                 <div class="contact-card">
@@ -358,17 +287,16 @@
                     </div>
                     <div class="contact-details">
                         <h4>Email</h4>
-                        <p>edwardmurithi.dev@gmail.com</p>
+                        <p><a href="mailto:edwardmurithi.dev@gmail.com">edwardmurithi.dev@gmail.com</a></p>
                     </div>
                 </div>
-
                 <div class="contact-card">
                     <div class="contact-icon">
                         <i class="fas fa-clock"></i>
                     </div>
                     <div class="contact-details">
                         <h4>Availability</h4>
-                        <p>Open for freelance</p>
+                        <p>Open for Freelance &amp; Project Opportunities</p>
                     </div>
                 </div>
                 <div class="social-links-large">
@@ -377,25 +305,20 @@
                     <a href="https://x.com/TechWithEdward" target="_blank" aria-label="Twitter"><i class="fab fa-x-twitter"></i></a>
                 </div>
             </div>
-            <form class="contact-form" onsubmit="handleContactSubmit(event)">
-                <div class="form-row">
-                    <div class="form-group">
-                        <input type="text" placeholder="Your Name" required>
-                    </div>
-                    <div class="form-group">
-                        <input type="email" placeholder="Your Email" required>
-                    </div>
+            <div class="contact-actions">
+                <div class="contact-actions-copy">
+                    <h3>Let's Start a Conversation</h3>
+                    <p>Choose your preferred way to reach me. I'll be happy to discuss your project or technical needs.</p>
                 </div>
-                <div class="form-group">
-                    <input type="text" placeholder="Subject" required>
+                <div class="contact-action-buttons">
+                    <a class="btn btn-primary" href="https://wa.me/254708194272?text=Hello%20Edward%2C%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20project%20or%20IT%20service." target="_blank" rel="noopener noreferrer">
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp Me
+                    </a>
+                    <a class="btn btn-outline" href="tel:+254708194272">
+                        <i class="fas fa-phone" aria-hidden="true"></i> Call Me
+                    </a>
                 </div>
-                <div class="form-group">
-                    <textarea rows="5" placeholder="Tell me about your project..." required></textarea>
-                </div>
-                <button type="submit" class="btn btn-primary btn-block">
-                    <i class="fas fa-paper-plane"></i> Send Message
-                </button>
-            </form>
+            </div>
         </div>
     </div>
 </section>
@@ -406,9 +329,9 @@
             <div class="footer-brand">
                 <a href="index.html" class="logo">
                     <i class="fas fa-code"></i>
-                    <span>Edward</span>
+                    <span>Edward M.</span>
                 </a>
-                <p>Software Engineer helping businesses grow through reliable, scalable, and secure digital solutions. Your vision, my expertise — let's build something great together.</p>
+                <p>IT Professional &amp; Software Developer helping businesses solve technology challenges through reliable IT support, infrastructure and practical digital solutions.</p>
             </div>
             <div class="footer-links">
                 <h4>Quick Links</h4>
@@ -436,7 +359,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <p>&copy; 2024 Edward. Trusted by businesses to deliver results.</p>
+            <p>&copy; <span id="currentYear"></span> Edward M.</p>
         </div>
     </div>
 </footer>

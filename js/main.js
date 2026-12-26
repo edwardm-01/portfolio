@@ -1,12 +1,12 @@
 document.addEventListener('DOMContentLoaded', function() {
+    const currentYear = document.getElementById('currentYear');
+    if (currentYear) {
+        currentYear.textContent = new Date().getFullYear();
+    }
+
     // Theme toggle
     const themeToggle = document.getElementById('themeToggle');
     const themeIcon = themeToggle ? themeToggle.querySelector('i') : null;
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-    function getSystemTheme() {
-        return mediaQuery.matches ? 'dark' : 'light';
-    }
 
     function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
@@ -25,13 +25,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // On load: use saved preference, otherwise follow system
+    // On load: use saved preference, otherwise default to light
     const savedTheme = localStorage.getItem('theme');
-    if (savedTheme) {
-        applyTheme(savedTheme);
-    } else {
-        applyTheme(getSystemTheme());
-    }
+    applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
 
     // Toggle button: switch and save preference
     if (themeToggle) {
@@ -43,38 +39,41 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Listen for system theme changes (only if user hasn't manually set)
-    mediaQuery.addEventListener('change', function(e) {
-        if (!localStorage.getItem('theme')) {
-            applyTheme(e.matches ? 'dark' : 'light');
-        }
-    });
-
     // Mobile menu toggle
     const mobileToggle = document.getElementById('mobileToggle');
     const navLinks = document.getElementById('navLinks');
 
     if (mobileToggle && navLinks) {
+        const menuIcon = mobileToggle.querySelector('i');
+        const desktopNav = window.matchMedia('(min-width: 1024px)');
+
+        function setMenuOpen(isOpen) {
+            navLinks.classList.toggle('active', isOpen);
+            mobileToggle.setAttribute('aria-expanded', String(isOpen));
+            mobileToggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+            menuIcon.classList.toggle('fa-bars', !isOpen);
+            menuIcon.classList.toggle('fa-times', isOpen);
+        }
+
         mobileToggle.addEventListener('click', function() {
-            navLinks.classList.toggle('active');
-            const icon = mobileToggle.querySelector('i');
-            if (navLinks.classList.contains('active')) {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-times');
-            } else {
-                icon.classList.remove('fa-times');
-                icon.classList.add('fa-bars');
+            setMenuOpen(mobileToggle.getAttribute('aria-expanded') !== 'true');
+        });
+
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => setMenuOpen(false));
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && mobileToggle.getAttribute('aria-expanded') === 'true') {
+                setMenuOpen(false);
+                mobileToggle.focus();
             }
         });
 
-        // Close menu when clicking a link
-        navLinks.querySelectorAll('.nav-link').forEach(link => {
-            link.addEventListener('click', function() {
-                navLinks.classList.remove('active');
-                const icon = mobileToggle.querySelector('i');
-                icon.classList.remove('fa-times');
-                icon.classList.add('fa-bars');
-            });
+        window.addEventListener('resize', function() {
+            if (desktopNav.matches && mobileToggle.getAttribute('aria-expanded') === 'true') {
+                setMenuOpen(false);
+            }
         });
     }
 
@@ -92,99 +91,103 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function(e) {
             e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
+            const targetSelector = this.getAttribute('href');
+            if (!targetSelector || targetSelector === '#') return;
+
+            const target = document.querySelector(targetSelector);
             if (target) {
-                target.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
+                const targetTop = target.getBoundingClientRect().top + window.scrollY - navbar.offsetHeight;
+                window.scrollTo({
+                    top: Math.max(0, targetTop),
+                    behavior: 'smooth'
                 });
             }
         });
     });
 
-    // Animate stat numbers on scroll
-    const stats = document.querySelectorAll('.stat-number');
-    const observerOptions = {
-        threshold: 0.5
-    };
+    // Keep one navigation item active based on the section below the fixed navbar.
+    const navItems = [...document.querySelectorAll('.nav-links .nav-link')];
+    const navSections = navItems.map(link => {
+        const href = link.getAttribute('href');
+        let section = null;
 
-    const statsObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                animateNumber(entry.target);
-                statsObserver.unobserve(entry.target);
-            }
-        });
-    }, observerOptions);
+        if (href === 'index.html' || href === '../index.html') {
+            section = document.querySelector('.hero');
+        } else if (href && href.includes('#')) {
+            section = document.getElementById(href.split('#').pop());
+        }
 
-    stats.forEach(stat => statsObserver.observe(stat));
+        return section ? { link, section } : null;
+    }).filter(Boolean);
 
-    function animateNumber(element) {
-        const target = parseInt(element.getAttribute('data-count'));
-        const duration = 2000;
-        const step = target / (duration / 16);
-        let current = 0;
-
-        const timer = setInterval(() => {
-            current += step;
-            if (current >= target) {
-                element.textContent = target + '+';
-                clearInterval(timer);
+    function setActiveNavLink(activeLink) {
+        navItems.forEach(link => {
+            if (link === activeLink) {
+                const currentType = link.getAttribute('href') === 'index.html' ? 'page' : 'location';
+                link.setAttribute('aria-current', currentType);
             } else {
-                element.textContent = Math.floor(current);
+                link.removeAttribute('aria-current');
             }
-        }, 16);
+        });
     }
 
-    // Video click-to-play + pause when not visible
-    const videoContainer = document.querySelector('.video-container');
-    const pitchVideo = document.getElementById('pitchVideo');
+    function updateActiveNavLink() {
+        if (!navSections.length) return;
 
-    if (videoContainer && pitchVideo) {
-        // Click to play
-        videoContainer.addEventListener('click', function() {
-            const currentSrc = pitchVideo.src;
-            if (!currentSrc.includes('autoplay=1')) {
-                pitchVideo.src = currentSrc + '&autoplay=1';
+        const activationPoint = window.scrollY + navbar.offsetHeight + 1;
+        let currentSection = navSections[0];
+
+        navSections.forEach(item => {
+            const sectionTop = item.section.offsetTop;
+            if (sectionTop <= activationPoint) {
+                currentSection = item;
             }
         });
 
-        // Pause when not visible in viewport
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (!entry.isIntersecting) {
-                    // Video is hidden — pause by reloading without autoplay
-                    const src = pitchVideo.src;
-                    if (src.includes('autoplay=1')) {
-                        pitchVideo.src = src.replace('&autoplay=1', '');
-                    }
-                }
-            });
-        }, { threshold: 0.1 });
+        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+            currentSection = navSections[navSections.length - 1];
+        }
 
-        observer.observe(videoContainer);
+        setActiveNavLink(currentSection.link);
     }
 
-    // Contact form handler
-    window.handleContactSubmit = function(e) {
-        e.preventDefault();
-        const btn = e.target.querySelector('button[type="submit"]');
-        const originalText = btn.innerHTML;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-        btn.disabled = true;
+    let navScrollFrame = null;
+    let navScrollTimeout = null;
+    let navScrollInProgress = false;
 
-        setTimeout(() => {
-            btn.innerHTML = '<i class="fas fa-check"></i> Message Sent!';
-            btn.style.background = '#10b981';
-            e.target.reset();
+    function scheduleActiveNavUpdate() {
+        if (navScrollInProgress) {
+            window.clearTimeout(navScrollTimeout);
+            navScrollTimeout = window.setTimeout(() => {
+                navScrollInProgress = false;
+                updateActiveNavLink();
+            }, 200);
+            return;
+        }
 
-            setTimeout(() => {
-                btn.innerHTML = originalText;
-                btn.style.background = '';
-                btn.disabled = false;
-            }, 3000);
-        }, 1500);
-    };
+        if (navScrollFrame !== null) return;
+        navScrollFrame = window.requestAnimationFrame(() => {
+            navScrollFrame = null;
+            updateActiveNavLink();
+        });
+    }
+
+    navSections.forEach(item => {
+        item.link.addEventListener('click', () => {
+            setActiveNavLink(item.link);
+            navScrollInProgress = true;
+            window.clearTimeout(navScrollTimeout);
+            navScrollTimeout = window.setTimeout(() => {
+                navScrollInProgress = false;
+                updateActiveNavLink();
+            }, 200);
+        });
+    });
+
+    window.addEventListener('scroll', scheduleActiveNavUpdate, { passive: true });
+    window.addEventListener('resize', scheduleActiveNavUpdate);
+    window.addEventListener('hashchange', scheduleActiveNavUpdate);
+    updateActiveNavLink();
 
     // Add fade-in animation to sections
     const sections = document.querySelectorAll('.section, .hero');
