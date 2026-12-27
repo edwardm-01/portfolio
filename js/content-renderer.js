@@ -1,18 +1,17 @@
 (function renderPortfolioContent() {
     const articlesGrid = document.querySelector('[data-articles-grid]');
-    const insightsGrid = document.querySelector('[data-insights-grid]');
     const filterGroup = document.querySelector('[data-article-filters]');
     const emptyState = document.querySelector('[data-articles-empty]');
     const pagination = document.querySelector('[data-blog-pagination]');
     const loadMoreButton = pagination?.querySelector('[data-blog-load-more]');
 
-    const hasArticlesPage = Boolean(articlesGrid && filterGroup && emptyState && pagination && loadMoreButton);
-    const hasArticleMarkup = Boolean(articlesGrid || filterGroup || emptyState || pagination);
-    if (hasArticleMarkup && !hasArticlesPage) {
-        console.error('Portfolio content renderer found incomplete content section markup.');
+    const hasBlogPage = Boolean(articlesGrid && filterGroup && emptyState && pagination && loadMoreButton);
+    const hasBlogMarkup = Boolean(articlesGrid || filterGroup || emptyState || pagination);
+    if (hasBlogMarkup && !hasBlogPage) {
+        console.error('Portfolio content renderer found incomplete blog page markup.');
         return;
     }
-    if (!hasArticlesPage && !insightsGrid) return;
+    if (!hasBlogPage) return;
 
     if (!Array.isArray(window.portfolioContent)) {
         console.error('Portfolio content configuration must be an array.');
@@ -470,26 +469,18 @@
     const entries = window.portfolioContent.filter(validateEntry)
         .sort((first, second) => second.date.localeCompare(first.date));
 
-    if (hasArticlesPage) {
-        articlesGrid.replaceChildren(...entries.map((entry, index) =>
-            createCard(entry, index, 'article')
-        ));
-        articlesGrid.hidden = entries.length === 0;
-        filterGroup.hidden = entries.length === 0;
-        pagination.hidden = true;
-        emptyState.hidden = entries.length > 0;
-        const countLabel = document.querySelector('[data-blog-count]');
-        if (countLabel) {
-            countLabel.textContent = entries.length === 1
-                ? '1 published post'
-                : `${entries.length} published posts`;
-        }
-        populateFilters(entries);
+    articlesGrid.replaceChildren(...entries.map((entry, index) =>
+        createCard(entry, index, 'article')
+    ));
+    articlesGrid.hidden = entries.length === 0;
+    filterGroup.hidden = entries.length === 0;
+    pagination.hidden = true;
+    emptyState.hidden = entries.length > 0;
+    const countLabel = document.querySelector('[data-blog-count]');
+    if (countLabel) {
+        countLabel.textContent = entries.length === 1
+            ? '1 published post'
+            : `${entries.length} published posts`;
     }
-
-    if (insightsGrid) {
-        insightsGrid.replaceChildren(...entries.slice(0, 3).map((entry, index) =>
-            createCard(entry, index, 'insight')
-        ));
-    }
+    populateFilters(entries);
 })();

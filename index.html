@@ -114,7 +114,7 @@
             <a href="#services" class="nav-link">Services</a>
             <a href="#work" class="nav-link">Our Work</a>
             <a href="#about" class="nav-link">About</a>
-            <a href="#insights" class="nav-link">Insights</a>
+            <a href="/blog" class="nav-link">Blog</a>
             <a href="#contact" class="nav-link">Contact</a>
         </div>
         <div class="nav-actions">
@@ -141,6 +141,20 @@
     <div class="hero-backdrop" aria-hidden="true">
         <div class="hero-grid-pattern"></div>
         <div class="hero-gradient-layer"></div>
+        <svg class="hero-signal-map" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <path class="signal-track" d="M640 108h145v76h114v-54h210M610 322h115v-82h108v132h120v-68h156M666 560h94v-92h125v56h128v-80h102" />
+            <path class="signal-track signal-track--accent" d="M826 108v62h112v78h124v-42h66M825 372v72h110v68h146M727 240v-72h-90" />
+            <circle class="signal-node" cx="640" cy="108" r="5" />
+            <circle class="signal-node" cx="899" cy="184" r="5" />
+            <circle class="signal-node" cx="1109" cy="130" r="5" />
+            <circle class="signal-node" cx="725" cy="322" r="5" />
+            <circle class="signal-node" cx="941" cy="372" r="5" />
+            <circle class="signal-node" cx="1097" cy="304" r="5" />
+            <circle class="signal-node" cx="760" cy="560" r="5" />
+            <circle class="signal-node" cx="1013" cy="524" r="5" />
+            <circle class="signal-wave" cx="899" cy="184" r="9" />
+            <circle class="signal-wave signal-wave--delay" cx="941" cy="372" r="9" />
+        </svg>
     </div>
     <div class="container">
         <div class="hero-content">
@@ -543,29 +557,6 @@
     </div>
 </section>
 
-<section class="section section-alt" id="insights" aria-labelledby="content-heading">
-    <div class="container">
-        <div class="section-header" data-reveal>
-            <span class="section-tag">Insights</span>
-            <h2 id="content-heading">Useful notes for everyday technology work</h2>
-            <p>Short tutorials and practical explanations on Linux, software, and the systems teams rely on.</p>
-        </div>
-        <div class="content-grid insights-grid" data-insights-grid aria-label="Recent articles and tutorials"></div>
-        <div class="insights-footer" data-reveal>
-            <p>More guides and video tutorials are available in the full archive.</p>
-            <a class="btn btn-outline" href="/articles">Browse all insights</a>
-        </div>
-
-        <nav class="blog-external-links" aria-label="More from Edward">
-            <span class="blog-external-links-label">More from Edward</span>
-            <a href="https://www.youtube.com/channel/UC1DomM1rQOeM1aFT5sgYk1Q" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube" aria-hidden="true"></i> YouTube</a>
-            <a href="https://github.com/edwardm-01" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
-            <a href="https://www.linkedin.com/in/edward-mutethia-2a3884373/" target="_blank" rel="noopener noreferrer"><i class="fab fa-linkedin" aria-hidden="true"></i> LinkedIn</a>
-        </nav>
-
-    </div>
-</section>
-
 <section class="section" id="about" aria-labelledby="about-heading">
     <div class="container">
         <div class="section-header" data-reveal>
@@ -733,7 +724,7 @@
                 <a href="#services">Services</a>
                 <a href="#work">Our Work</a>
                 <a href="#about">About</a>
-                <a href="#insights">Insights</a>
+                <a href="/blog">Blog</a>
                 <a href="#contact">Contact</a>
             </div>
             <div class="footer-links">
@@ -762,8 +753,6 @@
     </div>
 </footer>
 
-<script src="/js/content-config.js"></script>
-<script src="/js/content-renderer.js"></script>
 <script src="/js/main.js"></script>
 </body>
 </html>
