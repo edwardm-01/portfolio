@@ -90,25 +90,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // CV download pending guard (avoids navigating to a 404 before PDF is uploaded)
-    const cvDownloadLink = document.querySelector('[data-cv-download]');
-    const cvStatus = document.getElementById('cvStatus');
-
-    if (cvDownloadLink && cvStatus && cvDownloadLink.dataset.cvPending === 'true') {
-        cvDownloadLink.addEventListener('click', function (event) {
-            event.preventDefault();
-            const emailLink = document.createElement('a');
-            emailLink.href = 'mailto:murithiedward330@gmail.com?subject=CV%20Request%20-%20Edward%20Mutethia%20Murithi';
-            emailLink.textContent = 'murithiedward330@gmail.com';
-            cvStatus.replaceChildren(
-                document.createTextNode('The downloadable PDF CV is being updated. Request the latest copy via '),
-                emailLink,
-                document.createTextNode('.')
-            );
-            cvStatus.hidden = false;
-        });
-    }
-
     // Unified rAF-throttled scroll handler: navbar state + active section
     const navbar = document.querySelector('.navbar');
     const navItems = [...document.querySelectorAll('.nav-links .nav-link')];

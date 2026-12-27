@@ -341,12 +341,15 @@
         const description = createTextElement('p', 'content-card-description', entry.description);
 
         const actions = [];
-        if (entry.articleUrl) {
+        const fullPostUrl = entry.articleUrl || entry.youtubeUrl;
+        if (fullPostUrl) {
             actions.push({
-                label: entry.articlePlatform === 'DEV Community' ? 'Read Full Post' : 'Read Article',
-                ariaLabel: `Read the full ${entry.title} post on ${entry.articlePlatform === 'DEV Community' ? 'DEV.to' : entry.articlePlatform}`,
+                label: 'Read Full Post',
+                ariaLabel: entry.articleUrl
+                    ? `Read the full ${entry.title} post on ${entry.articlePlatform === 'DEV Community' ? 'DEV.to' : entry.articlePlatform}`
+                    : `Open the YouTube video for ${entry.title}`,
                 icon: 'fas fa-book-open',
-                url: entry.articleUrl
+                url: fullPostUrl
             });
         }
         if (entry.communityUrl) {

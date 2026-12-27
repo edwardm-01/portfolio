@@ -37,6 +37,6 @@ window.portfolioContent = [
         date: '2026-11-25',
         image: 'https://i.ytimg.com/vi/unnFsk6GlH0/hqdefault.jpg',
         youtubeUrl: 'https://youtu.be/unnFsk6GlH0',
-        featured: false
+        featured: true
     }
 ];

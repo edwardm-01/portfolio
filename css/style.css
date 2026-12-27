@@ -514,30 +514,6 @@ section[id] {
     margin: 0 auto 1rem;
 }
 
-.cv-status {
-    font-size: 0.875rem;
-    color: var(--text-secondary);
-    background: var(--bg-primary);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--primary);
-    border-radius: var(--radius);
-    padding: 0.75rem 1rem;
-    margin: 0 auto 1.5rem;
-    max-width: 48ch;
-    text-align: left;
-}
-
-.cv-status a {
-    color: var(--primary);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
-
-.cv-status[hidden] {
-    display: none;
-}
-
 .hero-facts {
     display: grid;
     grid-template-columns: 1fr;
@@ -2163,10 +2139,6 @@ section[id] {
         margin-left: 0;
     }
 
-    .cv-status {
-        margin-left: 0;
-    }
-
     .hero-image {
         justify-content: flex-end;
     }
@@ -3085,26 +3057,6 @@ section[id] {
 .skills-categories.skills-categories--stacked {
     grid-template-columns: 1fr;
     gap: 1rem;
-}
-
-/* Secondary CV link in contact panel */
-.contact-secondary-note {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    padding-top: 0.875rem;
-    border-top: 1px solid var(--border-light);
-}
-
-.contact-secondary-note a {
-    color: var(--primary);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
-
-.cv-status.cv-status--compact {
-    margin: 0;
-    max-width: none;
 }
 
 @media (min-width: 640px) {
