@@ -270,8 +270,16 @@
             <h2 id="services-heading">Practical help for the work in front of you</h2>
             <p>Choose a starting point. We can shape the scope around your business, team, and existing systems.</p>
         </div>
-        <div class="services-grid">
-            <article class="service-card" id="service-websites" data-reveal data-reveal-delay="1">
+        <div class="services-arc" role="region" aria-label="Services" tabindex="0">
+            <div class="services-arc-stage" id="services-arc-stage" data-reveal>
+            <svg class="services-arc-guide" viewBox="0 0 1100 140" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <path d="M 60 130 Q 550 -10 1040 130" />
+                <circle cx="182.5" cy="99.4" r="3" />
+                <circle cx="427.5" cy="64.4" r="3" />
+                <circle cx="722.5" cy="64.4" r="3" />
+                <circle cx="967.5" cy="99.4" r="3" />
+            </svg>
+            <article class="service-card" id="service-websites" tabindex="0">
                 <div class="service-icon"><i class="fas fa-globe" aria-hidden="true"></i></div>
                 <h3>Business Websites &amp; Online Presence</h3>
                 <p>Give customers a clear place to learn what you offer and a simple way to get in touch.</p>
@@ -284,7 +292,7 @@
                 <a href="#contact" class="service-cta">Discuss a website <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
             </article>
 
-            <article class="service-card" id="service-software" data-reveal data-reveal-delay="2">
+            <article class="service-card" id="service-software" tabindex="0">
                 <div class="service-icon"><i class="fas fa-gears" aria-hidden="true"></i></div>
                 <h3>Custom Business Software</h3>
                 <p>Replace disconnected records and repetitive steps with tools shaped around the way your team works.</p>
@@ -297,7 +305,7 @@
                 <a href="#contact" class="service-cta">Discuss custom software <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
             </article>
 
-            <article class="service-card" id="service-support" data-reveal data-reveal-delay="3">
+            <article class="service-card" id="service-support" tabindex="0">
                 <div class="service-icon"><i class="fas fa-network-wired" aria-hidden="true"></i></div>
                 <h3>IT Support &amp; Infrastructure</h3>
                 <p>Get practical help with computer problems, network issues, and the systems your team relies on.</p>
@@ -310,7 +318,7 @@
                 <a href="#contact" class="service-cta">Discuss IT support <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
             </article>
 
-            <article class="service-card" id="service-consulting" data-reveal data-reveal-delay="4">
+            <article class="service-card" id="service-consulting" tabindex="0">
                 <div class="service-icon"><i class="fas fa-compass" aria-hidden="true"></i></div>
                 <h3>Digital Transformation &amp; Technical Consulting</h3>
                 <p>Understand where technology is getting in the way before deciding what to change or buy.</p>
@@ -322,6 +330,15 @@
                 <p class="service-fit"><strong>Business value:</strong> Make informed technology decisions that fit your actual needs.</p>
                 <a href="#contact" class="service-cta">Talk through a challenge <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
             </article>
+            </div>
+            <div class="services-arc-controls">
+                <button type="button" class="services-arc-btn" data-arc-step="prev" aria-label="Previous service" aria-controls="services-arc-stage">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="services-arc-btn" data-arc-step="next" aria-label="Next service" aria-controls="services-arc-stage">
+                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </button>
+            </div>
         </div>
     </div>
 </section>
