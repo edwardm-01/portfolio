@@ -2904,6 +2904,10 @@ section[id] {
         transition: translate 0.55s var(--ease-out), rotate 0.55s var(--ease-out), scale 0.3s var(--ease-out), transform 0.3s var(--ease-out), border-color 0.25s var(--ease), box-shadow 0.3s var(--ease);
     }
 
+    .services-arc.is-instant .service-card {
+        transition: none;
+    }
+
     .services-arc .service-card.is-active,
     .services-arc .service-card:hover,
     .services-arc .service-card:focus-within {

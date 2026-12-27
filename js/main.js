@@ -1,5 +1,90 @@
 document.addEventListener('DOMContentLoaded', function () {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function computeArcLayout(count, options) {
+        const settings = {
+            radius: 900,
+            stepDeg: 13,
+            glideFactor: 0.5,
+            rotationFactor: 0.7,
+            focusIndex: (count - 1) / 2,
+            ...options
+        };
+        const glideDeg = ((count - 1) / 2 - settings.focusIndex) * settings.stepDeg * settings.glideFactor;
+        return Array.from({ length: count }, (_, index) => {
+            const thetaDeg = (index - (count - 1) / 2) * settings.stepDeg + glideDeg;
+            const rad = thetaDeg * Math.PI / 180;
+            return {
+                x: settings.radius * Math.sin(rad),
+                y: settings.radius * (1 - Math.cos(rad)),
+                rotation: thetaDeg * settings.rotationFactor
+            };
+        });
+    }
+
+    const servicesArc = document.querySelector('.services-arc');
+    const arcStage = servicesArc ? servicesArc.querySelector('.services-arc-stage') : null;
+    const arcCards = servicesArc ? [...servicesArc.querySelectorAll('.service-card')] : [];
+    const arcMedia = window.matchMedia('(min-width: 900px)');
+    let arcFocusIndex = 1;
+    let arcFrame = null;
+
+    function renderServicesArc() {
+        if (!servicesArc || !arcStage || !arcCards.length) return;
+
+        if (!arcMedia.matches) {
+            arcCards.forEach(card => {
+                ['--arc-x', '--arc-y', '--arc-rot', '--arc-z'].forEach(prop => card.style.removeProperty(prop));
+                card.classList.remove('is-active');
+                card.removeAttribute('aria-current');
+            });
+            arcStage.style.removeProperty('height');
+            return;
+        }
+
+        const stageWidth = arcStage.clientWidth;
+        const cardWidth = arcCards[0].offsetWidth;
+        const padding = 16;
+        const radius = Math.max(620, stageWidth * 0.72);
+        const halfSpanRatio = (stageWidth / 2 - cardWidth / 2 - padding) / radius;
+        const maxHalfAngle = Math.asin(Math.min(0.9, Math.max(0.1, halfSpanRatio))) * 180 / Math.PI;
+        const maxGlide = (arcCards.length - 1) * 0.25;
+        const stepDeg = Math.min(13, maxHalfAngle / ((arcCards.length - 1) / 2 + maxGlide));
+
+        const layout = computeArcLayout(arcCards.length, { radius, stepDeg, focusIndex: arcFocusIndex });
+        let tallest = 0;
+
+        arcCards.forEach((card, index) => {
+            const slot = layout[index];
+            card.style.setProperty('--arc-x', `${slot.x.toFixed(2)}px`);
+            card.style.setProperty('--arc-y', `${slot.y.toFixed(2)}px`);
+            card.style.setProperty('--arc-rot', `${slot.rotation.toFixed(2)}deg`);
+            card.style.setProperty('--arc-z', String(20 - Math.abs(index - arcFocusIndex)));
+            card.classList.toggle('is-active', index === arcFocusIndex);
+            if (index === arcFocusIndex) {
+                card.setAttribute('aria-current', 'true');
+            } else {
+                card.removeAttribute('aria-current');
+            }
+            tallest = Math.max(tallest, card.offsetHeight + slot.y);
+        });
+
+        arcStage.style.height = `${Math.ceil(tallest + 48)}px`;
+    }
+
+    function scheduleServicesArcRender() {
+        if (arcFrame !== null) return;
+        arcFrame = window.requestAnimationFrame(() => {
+            arcFrame = null;
+            renderServicesArc();
+        });
+    }
+
+    function setServicesArcFocus(index) {
+        if (!arcCards.length) return;
+        arcFocusIndex = ((index % arcCards.length) + arcCards.length) % arcCards.length;
+        renderServicesArc();
+    }
     const currentYear = document.getElementById('currentYear');
     if (currentYear) {
         currentYear.textContent = new Date().getFullYear();
@@ -183,6 +268,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const target = document.querySelector(targetSelector);
             if (!target) return;
+
+            if (target.id.startsWith('service-')) {
+                const cardIndex = arcCards.indexOf(target);
+                if (cardIndex !== -1) setServicesArcFocus(cardIndex);
+            }
 
             event.preventDefault();
             const navOffset = navbar ? navbar.offsetHeight + 12 : 0;
@@ -517,5 +607,51 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }, { passive: true });
         measureBounds();
+    }
+
+    if (servicesArc) {
+        if (prefersReducedMotion) {
+            servicesArc.classList.add('is-instant');
+        }
+
+        const arcPrev = servicesArc.querySelector('[data-arc-step="prev"]');
+        const arcNext = servicesArc.querySelector('[data-arc-step="next"]');
+
+        if (arcPrev) {
+            arcPrev.addEventListener('click', () => setServicesArcFocus(arcFocusIndex - 1));
+        }
+        if (arcNext) {
+            arcNext.addEventListener('click', () => setServicesArcFocus(arcFocusIndex + 1));
+        }
+
+        arcCards.forEach((card, index) => {
+            card.addEventListener('click', event => {
+                if (event.target.closest('a, button')) return;
+                setServicesArcFocus(index);
+            });
+        });
+
+        servicesArc.addEventListener('keydown', event => {
+            if (event.target.closest('a, button')) return;
+            if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                setServicesArcFocus(arcFocusIndex - 1);
+            } else if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                setServicesArcFocus(arcFocusIndex + 1);
+            } else if ((event.key === 'Enter' || event.key === ' ') && event.target.classList.contains('service-card')) {
+                event.preventDefault();
+                const index = arcCards.indexOf(event.target);
+                if (index !== -1) setServicesArcFocus(index);
+            }
+        });
+
+        window.addEventListener('resize', scheduleServicesArcRender, { passive: true });
+        window.addEventListener('load', renderServicesArc, { once: true });
+        if (typeof arcMedia.addEventListener === 'function') {
+            arcMedia.addEventListener('change', scheduleServicesArcRender);
+        }
+
+        renderServicesArc();
     }
 });
