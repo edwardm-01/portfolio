@@ -1,5 +1,16 @@
-const savedTheme = localStorage.getItem('theme');
+(function initTheme() {
+    let savedTheme = null;
+    try {
+        savedTheme = localStorage.getItem('theme');
+    } catch (error) {
+        savedTheme = null;
+    }
 
-if (savedTheme === 'dark') {
-    document.documentElement.setAttribute('data-theme', 'dark');
-}
+    const theme = savedTheme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+        metaTheme.setAttribute('content', theme === 'dark' ? '#0f172a' : '#ffffff');
+    }
+})();

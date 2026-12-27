@@ -1,61 +1,74 @@
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const currentYear = document.getElementById('currentYear');
     if (currentYear) {
         currentYear.textContent = new Date().getFullYear();
     }
 
-    // Theme toggle
-    const themeToggle = document.getElementById('themeToggle');
-    const themeIcon = themeToggle ? themeToggle.querySelector('i') : null;
-
-    function applyTheme(theme) {
-        document.documentElement.setAttribute('data-theme', theme);
-        updateThemeIcon(theme);
-    }
-
-    function updateThemeIcon(theme) {
-        if (themeIcon) {
-            if (theme === 'dark') {
-                themeIcon.classList.remove('fa-moon');
-                themeIcon.classList.add('fa-sun');
-            } else {
-                themeIcon.classList.remove('fa-sun');
-                themeIcon.classList.add('fa-moon');
-            }
+    // Safe localStorage helpers
+    function readStoredTheme() {
+        try {
+            return localStorage.getItem('theme');
+        } catch (error) {
+            return null;
         }
     }
 
-    // On load: use saved preference, otherwise default to light
-    const savedTheme = localStorage.getItem('theme');
-    applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+    function storeTheme(theme) {
+        try {
+            localStorage.setItem('theme', theme);
+        } catch (error) {
+            // Storage unavailable in restricted browsing contexts.
+        }
+    }
 
-    // Toggle button: switch and save preference
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = themeToggle ? themeToggle.querySelector('i') : null;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        if (metaTheme) {
+            metaTheme.setAttribute('content', theme === 'dark' ? '#0f172a' : '#ffffff');
+        }
+        if (themeToggle) {
+            themeToggle.setAttribute(
+                'aria-label',
+                theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+            );
+        }
+        if (themeIcon) {
+            themeIcon.classList.toggle('fa-sun', theme === 'dark');
+            themeIcon.classList.toggle('fa-moon', theme !== 'dark');
+        }
+    }
+
+    applyTheme(readStoredTheme() === 'dark' ? 'dark' : 'light');
+
     if (themeToggle) {
-        themeToggle.addEventListener('click', function() {
+        themeToggle.addEventListener('click', function () {
             const currentTheme = document.documentElement.getAttribute('data-theme');
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
             applyTheme(newTheme);
-            localStorage.setItem('theme', newTheme);
+            storeTheme(newTheme);
         });
     }
 
-    // Mobile menu toggle
+    // Mobile menu toggle (paired with animated CSS 3-line hamburger & drawer)
     const mobileToggle = document.getElementById('mobileToggle');
     const navLinks = document.getElementById('navLinks');
 
     if (mobileToggle && navLinks) {
-        const menuIcon = mobileToggle.querySelector('i');
         const desktopNav = window.matchMedia('(min-width: 1024px)');
 
         function setMenuOpen(isOpen) {
             navLinks.classList.toggle('active', isOpen);
             mobileToggle.setAttribute('aria-expanded', String(isOpen));
             mobileToggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
-            menuIcon.classList.toggle('fa-bars', !isOpen);
-            menuIcon.classList.toggle('fa-times', isOpen);
         }
 
-        mobileToggle.addEventListener('click', function() {
+        mobileToggle.addEventListener('click', function () {
             setMenuOpen(mobileToggle.getAttribute('aria-expanded') !== 'true');
         });
 
@@ -63,58 +76,67 @@ document.addEventListener('DOMContentLoaded', function() {
             link.addEventListener('click', () => setMenuOpen(false));
         });
 
-        document.addEventListener('keydown', function(event) {
+        document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape' && mobileToggle.getAttribute('aria-expanded') === 'true') {
                 setMenuOpen(false);
                 mobileToggle.focus();
             }
         });
 
-        window.addEventListener('resize', function() {
-            if (desktopNav.matches && mobileToggle.getAttribute('aria-expanded') === 'true') {
+        desktopNav.addEventListener('change', function (event) {
+            if (event.matches && mobileToggle.getAttribute('aria-expanded') === 'true') {
                 setMenuOpen(false);
             }
         });
     }
 
-    // Navbar scroll effect
+    // CV download pending guard (avoids navigating to a 404 before PDF is uploaded)
+    const cvDownloadLink = document.querySelector('[data-cv-download]');
+    const cvStatus = document.getElementById('cvStatus');
+
+    if (cvDownloadLink && cvStatus && cvDownloadLink.dataset.cvPending === 'true') {
+        cvDownloadLink.addEventListener('click', function (event) {
+            event.preventDefault();
+            const emailLink = document.createElement('a');
+            emailLink.href = 'mailto:murithiedward330@gmail.com?subject=CV%20Request%20-%20Edward%20Mutethia%20Murithi';
+            emailLink.textContent = 'murithiedward330@gmail.com';
+            cvStatus.replaceChildren(
+                document.createTextNode('The downloadable PDF CV is being updated. Request the latest copy via '),
+                emailLink,
+                document.createTextNode('.')
+            );
+            cvStatus.hidden = false;
+        });
+    }
+
+    // Unified rAF-throttled scroll handler: navbar state + active section
     const navbar = document.querySelector('.navbar');
-    window.addEventListener('scroll', function() {
-        if (window.scrollY > 50) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
+    const navItems = [...document.querySelectorAll('.nav-links .nav-link')];
+
+    function normalizePath(path) {
+        return path.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
+    }
+
+    const currentPath = normalizePath(window.location.pathname);
+    const currentPageLink = navItems.find(link => {
+        const href = link.getAttribute('href');
+        if (!href) return false;
+        try {
+            const url = new URL(href, window.location.href);
+            return !url.hash && normalizePath(url.pathname) === currentPath;
+        } catch (error) {
+            return false;
         }
     });
 
-    // Smooth scroll for anchor links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            e.preventDefault();
-            const targetSelector = this.getAttribute('href');
-            if (!targetSelector || targetSelector === '#') return;
-
-            const target = document.querySelector(targetSelector);
-            if (target) {
-                const targetTop = target.getBoundingClientRect().top + window.scrollY - navbar.offsetHeight;
-                window.scrollTo({
-                    top: Math.max(0, targetTop),
-                    behavior: 'smooth'
-                });
-            }
-        });
-    });
-
-    // Keep one navigation item active based on the section below the fixed navbar.
-    const navItems = [...document.querySelectorAll('.nav-links .nav-link')];
     const navSections = navItems.map(link => {
         const href = link.getAttribute('href');
         let section = null;
 
-        if (href === 'index.html' || href === '../index.html') {
+        if (href === '/' && currentPath === '/') {
             section = document.querySelector('.hero');
-        } else if (href && href.includes('#')) {
-            section = document.getElementById(href.split('#').pop());
+        } else if (href && href.startsWith('#')) {
+            section = document.getElementById(href.slice(1));
         }
 
         return section ? { link, section } : null;
@@ -123,87 +145,396 @@ document.addEventListener('DOMContentLoaded', function() {
     function setActiveNavLink(activeLink) {
         navItems.forEach(link => {
             if (link === activeLink) {
-                const currentType = link.getAttribute('href') === 'index.html' ? 'page' : 'location';
-                link.setAttribute('aria-current', currentType);
+                link.setAttribute('aria-current', link === currentPageLink ? 'page' : 'location');
             } else {
                 link.removeAttribute('aria-current');
             }
         });
     }
 
-    function updateActiveNavLink() {
-        if (!navSections.length) return;
+    function updateOnScroll() {
+        const scrollY = window.scrollY;
+        if (navbar) {
+            navbar.classList.toggle('scrolled', scrollY > 24);
+        }
 
-        const activationPoint = window.scrollY + navbar.offsetHeight + 1;
+        if (!navSections.length) {
+            if (currentPageLink) setActiveNavLink(currentPageLink);
+            return;
+        }
+
+        const navOffset = navbar ? navbar.offsetHeight + 24 : 24;
+        const activationPoint = scrollY + navOffset;
         let currentSection = navSections[0];
 
         navSections.forEach(item => {
-            const sectionTop = item.section.offsetTop;
-            if (sectionTop <= activationPoint) {
+            if (item.section.offsetTop <= activationPoint) {
                 currentSection = item;
             }
         });
 
-        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+        if (scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
             currentSection = navSections[navSections.length - 1];
         }
 
         setActiveNavLink(currentSection.link);
     }
 
-    let navScrollFrame = null;
-    let navScrollTimeout = null;
-    let navScrollInProgress = false;
-
-    function scheduleActiveNavUpdate() {
-        if (navScrollInProgress) {
-            window.clearTimeout(navScrollTimeout);
-            navScrollTimeout = window.setTimeout(() => {
-                navScrollInProgress = false;
-                updateActiveNavLink();
-            }, 200);
-            return;
-        }
-
-        if (navScrollFrame !== null) return;
-        navScrollFrame = window.requestAnimationFrame(() => {
-            navScrollFrame = null;
-            updateActiveNavLink();
+    let scrollFrame = null;
+    function scheduleScrollUpdate() {
+        if (scrollFrame !== null) return;
+        scrollFrame = window.requestAnimationFrame(() => {
+            scrollFrame = null;
+            updateOnScroll();
         });
     }
 
-    navSections.forEach(item => {
-        item.link.addEventListener('click', () => {
-            setActiveNavLink(item.link);
-            navScrollInProgress = true;
-            window.clearTimeout(navScrollTimeout);
-            navScrollTimeout = window.setTimeout(() => {
-                navScrollInProgress = false;
-                updateActiveNavLink();
-            }, 200);
+    window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
+    window.addEventListener('resize', scheduleScrollUpdate, { passive: true });
+    window.addEventListener('hashchange', scheduleScrollUpdate);
+    updateOnScroll();
+
+    // Smooth scroll for same-page anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (event) {
+            const targetSelector = this.getAttribute('href');
+            if (!targetSelector || targetSelector === '#') return;
+
+            const target = document.querySelector(targetSelector);
+            if (!target) return;
+
+            event.preventDefault();
+            const navOffset = navbar ? navbar.offsetHeight + 12 : 0;
+            const targetTop = target.getBoundingClientRect().top + window.scrollY - navOffset;
+            window.scrollTo({
+                top: Math.max(0, targetTop),
+                behavior: prefersReducedMotion ? 'auto' : 'smooth'
+            });
+            history.pushState(null, '', targetSelector);
         });
     });
 
-    window.addEventListener('scroll', scheduleActiveNavUpdate, { passive: true });
-    window.addEventListener('resize', scheduleActiveNavUpdate);
-    window.addEventListener('hashchange', scheduleActiveNavUpdate);
-    updateActiveNavLink();
+    // Progressive one-shot scroll reveal via IntersectionObserver
+    const revealTargets = [...document.querySelectorAll('[data-reveal]')];
+    if (revealTargets.length && !prefersReducedMotion && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('js-ready');
 
-    // Add fade-in animation to sections
-    const sections = document.querySelectorAll('.section, .hero');
-    const fadeObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-revealed');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.01,
+            rootMargin: '0px 0px -36px 0px'
+        });
+
+        revealTargets.forEach(el => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.92) {
+                el.classList.add('is-revealed');
+            } else {
+                revealObserver.observe(el);
             }
         });
-    }, { threshold: 0.1 });
+    } else {
+        revealTargets.forEach(el => el.classList.add('is-revealed'));
+    }
 
-    sections.forEach(section => {
-        section.style.opacity = '0';
-        section.style.transform = 'translateY(30px)';
-        section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-        fadeObserver.observe(section);
-    });
+    // Smooth expandable case study <details> animation using Web Animations API
+    if (!prefersReducedMotion && typeof Element.prototype.animate === 'function') {
+        document.querySelectorAll('.case-study-details').forEach(details => {
+            const summary = details.querySelector('summary');
+            const panel = details.querySelector('.case-study-grid');
+            if (!summary || !panel) return;
+
+            let activeAnimation = null;
+
+            summary.addEventListener('click', function (event) {
+                event.preventDefault();
+
+                if (activeAnimation) {
+                    activeAnimation.cancel();
+                    activeAnimation = null;
+                }
+
+                if (!details.open) {
+                    details.open = true;
+                    const styles = window.getComputedStyle(panel);
+                    const endHeight = panel.scrollHeight;
+                    activeAnimation = panel.animate(
+                        [
+                            { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 },
+                            { height: `${endHeight}px`, paddingTop: styles.paddingTop, paddingBottom: styles.paddingBottom, opacity: 1 }
+                        ],
+                        { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                    );
+                    activeAnimation.onfinish = () => { activeAnimation = null; };
+                    activeAnimation.oncancel = () => { activeAnimation = null; };
+                } else {
+                    const styles = window.getComputedStyle(panel);
+                    const startHeight = panel.scrollHeight;
+                    activeAnimation = panel.animate(
+                        [
+                            { height: `${startHeight}px`, paddingTop: styles.paddingTop, paddingBottom: styles.paddingBottom, opacity: 1 },
+                            { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 }
+                        ],
+                        { duration: 220, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }
+                    );
+                    activeAnimation.onfinish = () => {
+                        details.open = false;
+                        activeAnimation = null;
+                    };
+                    activeAnimation.oncancel = () => { activeAnimation = null; };
+                }
+            });
+        });
+    }
+
+    const profileSwing = document.querySelector('[data-profile-swing]');
+    if (profileSwing) {
+        const maxAngle = Math.PI / 6;
+        const maxLift = 90;
+        const gravity = 9.81 / 0.58;
+        const angularDamping = 1.15;
+        const liftStiffness = 140;
+        const liftDamping = 22;
+        let angle = 0;
+        let angularVelocity = 0;
+        let lift = 0;
+        let liftVelocity = 0;
+        let activePointer = null;
+        let animationFrame = null;
+        let boundsFrame = null;
+        let lastFrameTime = 0;
+        let bounds = { min: -maxAngle, max: maxAngle };
+        let dragStart = null;
+
+        function restoreStyleProperty(property, value) {
+            if (value) {
+                profileSwing.style.setProperty(property, value);
+            } else {
+                profileSwing.style.removeProperty(property);
+            }
+        }
+
+        function measureBounds() {
+            const savedAngle = profileSwing.style.getPropertyValue('--swing-angle');
+            const savedLift = profileSwing.style.getPropertyValue('--swing-lift');
+            profileSwing.style.setProperty('--swing-angle', '0rad');
+            profileSwing.style.setProperty('--swing-lift', '0px');
+            const rect = profileSwing.getBoundingClientRect();
+            const width = profileSwing.offsetWidth;
+            const height = profileSwing.offsetHeight;
+            restoreStyleProperty('--swing-angle', savedAngle);
+            restoreStyleProperty('--swing-lift', savedLift);
+
+            const pivotX = rect.left + width / 2;
+            const corners = [
+                [-width / 2, 0],
+                [width / 2, 0],
+                [-width / 2, height],
+                [width / 2, height]
+            ];
+            const edgePadding = 8;
+            const step = 0.005;
+
+            function getLimit(direction) {
+                let limit = 0;
+                for (let magnitude = step; magnitude <= maxAngle; magnitude += step) {
+                    const candidate = direction * magnitude;
+                    const cosine = Math.cos(candidate);
+                    const sine = Math.sin(candidate);
+                    const staysOnScreen = corners.every(([x, y]) => {
+                        const transformedX = pivotX + x * cosine - y * sine;
+                        return transformedX >= edgePadding && transformedX <= window.innerWidth - edgePadding;
+                    });
+                    if (!staysOnScreen) break;
+                    limit = magnitude;
+                }
+                return limit;
+            }
+
+            bounds = {
+                min: -getLimit(-1),
+                max: getLimit(1)
+            };
+            angle = Math.max(bounds.min, Math.min(bounds.max, angle));
+            renderSwing();
+        }
+
+        function renderSwing() {
+            profileSwing.style.setProperty('--swing-angle', `${angle}rad`);
+            profileSwing.style.setProperty('--swing-lift', `${lift}px`);
+        }
+
+        function scheduleSwing() {
+            if (animationFrame === null) {
+                lastFrameTime = 0;
+                animationFrame = window.requestAnimationFrame(animateSwing);
+            }
+        }
+
+        function animateSwing(timestamp) {
+            animationFrame = null;
+            if (activePointer !== null) return;
+
+            const deltaTime = lastFrameTime
+                ? Math.min((timestamp - lastFrameTime) / 1000, 0.032)
+                : 1 / 60;
+            lastFrameTime = timestamp;
+
+            angularVelocity += (-gravity * Math.sin(angle) - angularDamping * angularVelocity) * deltaTime;
+            angle += angularVelocity * deltaTime;
+            if (angle < bounds.min || angle > bounds.max) {
+                angle = Math.max(bounds.min, Math.min(bounds.max, angle));
+                angularVelocity *= -0.2;
+            }
+
+            liftVelocity += (-liftStiffness * lift - liftDamping * liftVelocity) * deltaTime;
+            lift += liftVelocity * deltaTime;
+            if (lift < 0) {
+                lift = 0;
+                liftVelocity = Math.max(0, liftVelocity);
+            }
+
+            if (Math.abs(angle) < 0.0015 && Math.abs(angularVelocity) < 0.01 &&
+                lift < 0.1 && Math.abs(liftVelocity) < 0.5) {
+                angle = 0;
+                angularVelocity = 0;
+                lift = 0;
+                liftVelocity = 0;
+                renderSwing();
+                return;
+            }
+
+            renderSwing();
+            animationFrame = window.requestAnimationFrame(animateSwing);
+        }
+
+        function finishDrag(event) {
+            if (activePointer !== event.pointerId) return;
+            activePointer = null;
+            profileSwing.classList.remove('is-dragging');
+
+            if (profileSwing.hasPointerCapture(event.pointerId)) {
+                profileSwing.releasePointerCapture(event.pointerId);
+            }
+
+            if (prefersReducedMotion) {
+                angle = 0;
+                angularVelocity = 0;
+                lift = 0;
+                liftVelocity = 0;
+                renderSwing();
+                return;
+            }
+
+            if (lift > 8 && Math.abs(angularVelocity) < 0.35) {
+                angularVelocity = 0.8;
+            }
+            scheduleSwing();
+        }
+
+        const profileFlipper = profileSwing.querySelector('[data-profile-flipper]');
+        if (profileFlipper) {
+            const front = profileFlipper.querySelector('.profile-card-front');
+            const back = profileFlipper.querySelector('.profile-card-back');
+            const showBackButton = profileFlipper.querySelector('[data-profile-flip="back"]');
+            const showFrontButton = profileFlipper.querySelector('[data-profile-flip="front"]');
+
+            if (front && back && showBackButton && showFrontButton) {
+                function setCardFlipped(isFlipped) {
+                    profileFlipper.classList.toggle('is-flipped', isFlipped);
+                    front.setAttribute('aria-hidden', String(isFlipped));
+                    front.inert = isFlipped;
+                    back.setAttribute('aria-hidden', String(!isFlipped));
+                    back.inert = !isFlipped;
+                }
+
+                showBackButton.addEventListener('click', () => {
+                    setCardFlipped(true);
+                    showFrontButton.focus();
+                });
+
+                showFrontButton.addEventListener('click', () => {
+                    setCardFlipped(false);
+                    showBackButton.focus();
+                });
+            }
+        }
+
+        profileSwing.addEventListener('pointerdown', event => {
+            if (event.button !== 0) return;
+            if (event.target.closest('button')) return;
+            if (event.pointerType === 'touch' && !event.target.closest('.profile-grip')) return;
+            if (animationFrame !== null) {
+                window.cancelAnimationFrame(animationFrame);
+                animationFrame = null;
+            }
+            measureBounds();
+            activePointer = event.pointerId;
+            dragStart = {
+                x: event.clientX,
+                y: event.clientY,
+                angle,
+                lift,
+                lastAngle: angle,
+                lastLift: lift,
+                lastTime: event.timeStamp
+            };
+            angularVelocity = 0;
+            liftVelocity = 0;
+            profileSwing.classList.add('is-dragging');
+            profileSwing.setPointerCapture(event.pointerId);
+            event.preventDefault();
+        });
+
+        profileSwing.addEventListener('pointermove', event => {
+            if (activePointer !== event.pointerId || !dragStart) return;
+            const deltaTime = Math.max((event.timeStamp - dragStart.lastTime) / 1000, 1 / 120);
+            const leverArm = Math.max(160, profileSwing.offsetHeight * 0.58);
+            const nextAngle = Math.max(
+                bounds.min,
+                Math.min(bounds.max, dragStart.angle - (event.clientX - dragStart.x) / leverArm)
+            );
+            const nextLift = Math.max(0, Math.min(maxLift, dragStart.lift + dragStart.y - event.clientY));
+            angularVelocity = Math.max(-5, Math.min(5, (nextAngle - dragStart.lastAngle) / deltaTime));
+            liftVelocity = Math.max(-500, Math.min(500, (nextLift - dragStart.lastLift) / deltaTime));
+            angle = nextAngle;
+            lift = nextLift;
+            dragStart.lastAngle = angle;
+            dragStart.lastLift = lift;
+            dragStart.lastTime = event.timeStamp;
+            renderSwing();
+        });
+
+        profileSwing.addEventListener('pointerup', finishDrag);
+        profileSwing.addEventListener('pointercancel', finishDrag);
+        profileSwing.addEventListener('lostpointercapture', finishDrag);
+        profileSwing.addEventListener('dragstart', event => event.preventDefault());
+
+        profileSwing.addEventListener('keydown', event => {
+            if (event.target.closest('button')) return;
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            const direction = event.key === 'ArrowLeft' ? 1 : -1;
+            angle = Math.max(bounds.min, Math.min(bounds.max, angle + direction * 0.08));
+            renderSwing();
+            if (prefersReducedMotion) return;
+            angularVelocity = direction * 1.4;
+            scheduleSwing();
+        });
+
+        window.addEventListener('resize', () => {
+            if (boundsFrame !== null) return;
+            boundsFrame = window.requestAnimationFrame(() => {
+                boundsFrame = null;
+                measureBounds();
+            });
+        }, { passive: true });
+        measureBounds();
+    }
 });

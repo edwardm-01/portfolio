@@ -1,11 +1,11 @@
 {
-  "name": "Edward M.",
+  "name": "Edward Mutethia Murithi (Edward M.)",
   "short_name": "Edward M.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",
   "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "theme_color": "#2563eb",
   "icons": [
     {
       "src": "/favicon.svg",

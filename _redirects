@@ -1,0 +1,14 @@
+# Redirect legacy blog URLs to the canonical articles hub
+/blog /articles 301!
+/blog/ /articles 301!
+/blog.html /articles 301!
+/pages/blog /articles 301!
+/pages/blog.html /articles 301!
+
+# Redirect legacy 404 path to the site-root 404 page
+/pages/404.html /404.html 301!
+
+# Keep /articles canonical without redirect loops (paired with pretty_urls = false in netlify.toml)
+/articles/index.html /articles 301!
+/articles/ /articles 301!
+/articles /articles/index.html 200

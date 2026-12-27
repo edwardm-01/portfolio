@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://edward-mutethia.netlify.app/sitemap.xml
+Sitemap: https://techwithedward.netlify.app/sitemap.xml
