@@ -445,6 +445,40 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // About portrait lightbox
+    const portraitLightbox = document.getElementById('portrait-lightbox');
+    const portraitTrigger = document.querySelector('[data-portrait-open]');
+    if (portraitLightbox && portraitTrigger && typeof portraitLightbox.showModal === 'function') {
+        const portraitClose = portraitLightbox.querySelector('[data-portrait-close]');
+
+        portraitTrigger.addEventListener('click', function (event) {
+            event.preventDefault();
+            if (portraitLightbox.open) return;
+            portraitLightbox.showModal();
+            document.documentElement.classList.add('portrait-lightbox-open');
+            if (portraitClose) {
+                portraitClose.focus({ preventScroll: true });
+            }
+        });
+
+        if (portraitClose) {
+            portraitClose.addEventListener('click', function () {
+                portraitLightbox.close();
+            });
+        }
+
+        portraitLightbox.addEventListener('click', function (event) {
+            if (event.target === portraitLightbox) {
+                portraitLightbox.close();
+            }
+        });
+
+        portraitLightbox.addEventListener('close', function () {
+            document.documentElement.classList.remove('portrait-lightbox-open');
+            portraitTrigger.focus({ preventScroll: true });
+        });
+    }
+
     function handleReducedMotionChange(event) {
         prefersReducedMotion = event.matches;
         if (servicesArc) {

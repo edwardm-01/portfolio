@@ -576,7 +576,10 @@
         <div class="about-layout">
             <div class="about-text" data-reveal>
                 <div class="about-intro">
-                    <img class="about-portrait" src="/img/head-shot.webp" alt="Portrait of Edward Mutethia Murithi (Edward M.)" width="88" height="88" loading="lazy" decoding="async">
+                    <a href="/img/head-shot.webp" class="about-portrait-trigger" data-portrait-open aria-haspopup="dialog" aria-controls="portrait-lightbox">
+                        <img class="about-portrait" src="/img/head-shot.webp" alt="Portrait of Edward Mutethia Murithi (Edward M.)" width="88" height="88" loading="lazy" decoding="async">
+                        <span class="about-portrait-expand" aria-hidden="true"><i class="fas fa-expand" aria-hidden="true"></i></span>
+                    </a>
                     <p>
                         I'm <strong>Edward Mutethia Murithi</strong>, a technology professional based in Kenya. I work with businesses and institutions on software, websites, IT support, and networks.
                     </p>
@@ -714,6 +717,18 @@
     </div>
 </section>
 </main>
+
+<dialog class="portrait-lightbox" id="portrait-lightbox" aria-labelledby="portrait-lightbox-caption">
+    <div class="portrait-lightbox-panel">
+        <button type="button" class="portrait-lightbox-close" data-portrait-close aria-label="Close portrait">
+            <i class="fas fa-xmark" aria-hidden="true"></i>
+        </button>
+        <figure class="portrait-lightbox-figure">
+            <img src="/img/head-shot.webp" alt="Portrait of Edward Mutethia Murithi (Edward M.)" width="440" height="398" decoding="async">
+            <figcaption id="portrait-lightbox-caption">Edward Mutethia Murithi &middot; Technology solutions for businesses</figcaption>
+        </figure>
+    </div>
+</dialog>
 
 <footer class="footer">
     <div class="container">
