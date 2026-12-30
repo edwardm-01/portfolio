@@ -236,6 +236,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Unified rAF-throttled scroll handler: navbar state + active section
     const navbar = document.querySelector('.navbar');
+    const scrollProgress = document.querySelector('.scroll-progress');
     const navItems = [...document.querySelectorAll('.nav-links .nav-link')];
 
     function normalizePath(path) {
@@ -281,6 +282,12 @@ document.addEventListener('DOMContentLoaded', function () {
         const scrollY = window.scrollY;
         if (navbar) {
             navbar.classList.toggle('scrolled', scrollY > 24);
+        }
+
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = maxScroll > 0 ? Math.min(1, Math.max(0, scrollY / maxScroll)) : 0;
+        if (scrollProgress) {
+            scrollProgress.style.setProperty('--scroll-progress', progress.toFixed(4));
         }
 
         if (!navSections.length) {
