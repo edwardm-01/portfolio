@@ -81,6 +81,7 @@ export async function launchBrowser() {
     const port = await freePort();
     const profileDir = mkdtempSync(join(tmpdir(), 'arc-cdp-'));
     const proc = spawn(executablePath, [
+        '--headless=new',
         '--no-sandbox',
         '--disable-gpu',
         '--disable-dev-shm-usage',
