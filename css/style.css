@@ -2624,6 +2624,15 @@ html.portrait-lightbox-open body {
     transform: translateY(0) scale(1);
 }
 
+/* Keep the services arc stage unscaled so card geometry matches guide metrics while revealing */
+.js-ready .services-arc-stage[data-reveal] {
+    transform: translateY(22px);
+}
+
+.js-ready .services-arc-stage[data-reveal].is-revealed {
+    transform: translateY(0);
+}
+
 .js-ready [data-reveal-delay="1"].is-revealed { transition-delay: 40ms; }
 .js-ready [data-reveal-delay="2"].is-revealed { transition-delay: 110ms; }
 .js-ready [data-reveal-delay="3"].is-revealed { transition-delay: 180ms; }

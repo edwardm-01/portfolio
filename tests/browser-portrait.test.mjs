@@ -26,12 +26,24 @@ test.after(async () => {
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+async function waitFor(expression, timeout = 2000) {
+    const deadline = Date.now() + timeout;
+    do {
+        if (await browser.evaluate(expression)) return;
+        await wait(25);
+    } while (Date.now() < deadline);
+    throw new Error(`Timed out waiting for: ${expression}`);
+}
+
+const closedState = `!document.getElementById('portrait-lightbox').open && !document.documentElement.classList.contains('portrait-lightbox-open')`;
+
 async function openLightbox() {
     await browser.evaluate(`(() => {
         const trigger = document.querySelector('[data-portrait-open]');
         trigger.scrollIntoView({ block: 'center' });
         trigger.click();
     })()`);
+    await waitFor(`document.getElementById('portrait-lightbox').open && document.documentElement.classList.contains('portrait-lightbox-open')`);
     await wait(120);
 }
 
@@ -86,7 +98,7 @@ test('browser: close returns focus to the trigger across repeated cycles', { ski
         let state = await readLightbox();
         assert.equal(state.open, true, `cycle ${cycle}: should open`);
         await browser.evaluate(`document.querySelector('[data-portrait-close]').click()`);
-        await wait(120);
+        await waitFor(closedState);
         state = await readLightbox();
         assert.equal(state.open, false, `cycle ${cycle}: should close`);
         assert.equal(state.htmlClass, false, `cycle ${cycle}: should unlock scroll`);
@@ -99,6 +111,7 @@ test('browser: backdrop click and Escape close the lightbox and restore focus', 
     await browser.navigate(`${url}/`);
     await openLightbox();
     await clickAt(8, 8);
+    await waitFor(closedState);
     let state = await readLightbox();
     assert.equal(state.open, false, 'backdrop click should close the lightbox');
     assert.equal(state.htmlClass, false);
@@ -107,7 +120,7 @@ test('browser: backdrop click and Escape close the lightbox and restore focus', 
     await openLightbox();
     await browser.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
     await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
-    await wait(120);
+    await waitFor(closedState);
     state = await readLightbox();
     assert.equal(state.open, false, 'Escape should close the lightbox');
     assert.equal(state.htmlClass, false);
