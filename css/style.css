@@ -2210,6 +2210,77 @@ html.portrait-lightbox-open body {
     overflow: hidden;
     pointer-events: none;
     z-index: 0;
+    isolation: isolate;
+}
+
+.hero-backdrop > * {
+    pointer-events: none;
+}
+
+.hero-aurora {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0.55;
+    will-change: transform, opacity;
+    animation: hero-aurora-drift 22s ease-in-out infinite alternate;
+}
+
+.hero-aurora--one {
+    top: -32%;
+    left: -12%;
+    width: min(62vw, 760px);
+    aspect-ratio: 1;
+    background: radial-gradient(circle at 50% 50%, rgba(37, 99, 235, 0.18) 0%, rgba(37, 99, 235, 0.06) 42%, transparent 70%);
+    animation-duration: 24s;
+}
+
+.hero-aurora--two {
+    top: -24%;
+    right: -14%;
+    width: min(56vw, 680px);
+    aspect-ratio: 1;
+    background: radial-gradient(circle at 50% 50%, rgba(124, 58, 237, 0.16) 0%, rgba(124, 58, 237, 0.05) 44%, transparent 72%);
+    animation-duration: 30s;
+    animation-delay: -8s;
+    animation-direction: alternate-reverse;
+}
+
+.hero-aurora--three {
+    bottom: -42%;
+    left: 24%;
+    width: min(52vw, 620px);
+    aspect-ratio: 1;
+    background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.12) 0%, transparent 66%);
+    animation-duration: 34s;
+    animation-delay: -14s;
+}
+
+@keyframes hero-aurora-drift {
+    0% {
+        opacity: 0.45;
+        transform: translate3d(-3%, -2%, 0) scale(0.96);
+    }
+    50% {
+        opacity: 0.8;
+        transform: translate3d(2%, 3%, 0) scale(1.04);
+    }
+    100% {
+        opacity: 0.55;
+        transform: translate3d(4%, -1%, 0) scale(1);
+    }
+}
+
+[data-theme="dark"] .hero-aurora--one {
+    background: radial-gradient(circle at 50% 50%, rgba(96, 165, 250, 0.24) 0%, rgba(96, 165, 250, 0.07) 44%, transparent 70%);
+}
+
+[data-theme="dark"] .hero-aurora--two {
+    background: radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.22) 0%, rgba(139, 92, 246, 0.06) 44%, transparent 72%);
+}
+
+[data-theme="dark"] .hero-aurora--three {
+    background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.16) 0%, transparent 66%);
 }
 
 .hero-grid-pattern {
@@ -2221,6 +2292,56 @@ html.portrait-lightbox-open body {
     background-size: 40px 40px;
     -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 35%, #000 30%, transparent 100%);
     mask-image: radial-gradient(ellipse 80% 75% at 50% 35%, #000 30%, transparent 100%);
+}
+
+.hero-dot-pattern {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(37, 99, 235, 0.16) 1px, transparent 1px);
+    background-size: 22px 22px;
+    opacity: 0.45;
+    -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 30%, #000 10%, transparent 85%);
+    mask-image: radial-gradient(ellipse 70% 65% at 50% 30%, #000 10%, transparent 85%);
+}
+
+[data-theme="dark"] .hero-dot-pattern {
+    background-image: radial-gradient(rgba(147, 197, 253, 0.18) 1px, transparent 1px);
+}
+
+.hero-horizon-glow {
+    position: absolute;
+    left: 50%;
+    bottom: -22%;
+    width: min(110vw, 1200px);
+    height: 46%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(37, 99, 235, 0.13) 0%, rgba(37, 99, 235, 0.04) 45%, transparent 72%);
+}
+
+[data-theme="dark"] .hero-horizon-glow {
+    background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(59, 130, 246, 0.18) 0%, rgba(59, 130, 246, 0.05) 45%, transparent 72%);
+}
+
+.hero-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent 0%, transparent 68%, var(--bg-secondary) 100%);
+}
+
+.hero-spotlight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle at var(--hero-pointer-x, 50%) var(--hero-pointer-y, 38%), rgba(37, 99, 235, 0.12) 0%, rgba(124, 58, 237, 0.06) 26%, transparent 58%);
+    transition: opacity 0.35s var(--ease);
+}
+
+[data-theme="dark"] .hero-spotlight {
+    background: radial-gradient(circle at var(--hero-pointer-x, 50%) var(--hero-pointer-y, 38%), rgba(96, 165, 250, 0.16) 0%, rgba(139, 92, 246, 0.08) 28%, transparent 60%);
 }
 
 .hero-signal-map {
@@ -2251,10 +2372,35 @@ html.portrait-lightbox-open body {
     animation-direction: reverse;
 }
 
+.signal-track--soft {
+    stroke-width: 1;
+    opacity: 0.34;
+    animation-duration: 26s;
+}
+
 .signal-node {
     fill: var(--bg-primary);
     stroke: currentColor;
     stroke-width: 2;
+}
+
+.signal-node--pulse {
+    fill: var(--primary);
+    opacity: 0.75;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: signal-node-pulse 4.2s var(--ease-out) infinite;
+}
+
+@keyframes signal-node-pulse {
+    0%, 100% {
+        opacity: 0.35;
+        transform: scale(0.8);
+    }
+    50% {
+        opacity: 0.9;
+        transform: scale(1.25);
+    }
 }
 
 .signal-wave {
@@ -2268,6 +2414,12 @@ html.portrait-lightbox-open body {
 
 .signal-wave--delay {
     animation-delay: 1.4s;
+}
+
+.signal-wave--slow {
+    animation-duration: 5.6s;
+    animation-delay: 0.8s;
+    opacity: 0.5;
 }
 
 @keyframes signal-flow {
@@ -2325,6 +2477,12 @@ html.portrait-lightbox-open body {
 @media (hover: hover) {
     .hero:hover .hero-signal-map {
         opacity: 0.52;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .hero.has-pointer .hero-spotlight {
+        opacity: 1;
     }
 }
 
@@ -3372,8 +3530,11 @@ html.portrait-lightbox-open body {
     }
 
     .hero-gradient-layer,
+    .hero-aurora,
+    .hero-spotlight,
     .pulse-dot::after,
     .signal-track,
+    .signal-node--pulse,
     .signal-wave,
     .portrait-lightbox[open],
     .portrait-lightbox[open]::backdrop,
@@ -3381,6 +3542,11 @@ html.portrait-lightbox-open body {
     ::view-transition-old(root),
     ::view-transition-new(root) {
         animation: none !important;
+    }
+
+    .hero-spotlight {
+        opacity: 0 !important;
+        transition: none !important;
     }
 
 }

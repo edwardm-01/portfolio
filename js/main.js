@@ -479,10 +479,60 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Hero pointer spotlight
+    const hero = document.querySelector('.hero');
+    const heroSpotlight = document.querySelector('.hero-spotlight');
+    const heroPointerFine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    let heroPointerFrame = null;
+    let heroPointerX = 0;
+    let heroPointerY = 0;
+
+    function clearHeroSpotlight() {
+        if (heroPointerFrame !== null) {
+            window.cancelAnimationFrame(heroPointerFrame);
+            heroPointerFrame = null;
+        }
+        if (!hero) return;
+        hero.classList.remove('has-pointer');
+        hero.style.removeProperty('--hero-pointer-x');
+        hero.style.removeProperty('--hero-pointer-y');
+    }
+
+    if (hero && heroSpotlight) {
+        function renderHeroSpotlight() {
+            heroPointerFrame = null;
+            if (!heroPointerFine.matches || prefersReducedMotion) {
+                clearHeroSpotlight();
+                return;
+            }
+            const rect = hero.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const x = Math.min(100, Math.max(0, ((heroPointerX - rect.left) / rect.width) * 100));
+            const y = Math.min(100, Math.max(0, ((heroPointerY - rect.top) / rect.height) * 100));
+            hero.style.setProperty('--hero-pointer-x', `${x.toFixed(2)}%`);
+            hero.style.setProperty('--hero-pointer-y', `${y.toFixed(2)}%`);
+            hero.classList.add('has-pointer');
+        }
+
+        hero.addEventListener('pointermove', function (event) {
+            if (!heroPointerFine.matches || prefersReducedMotion) return;
+            heroPointerX = event.clientX;
+            heroPointerY = event.clientY;
+            if (heroPointerFrame === null) {
+                heroPointerFrame = window.requestAnimationFrame(renderHeroSpotlight);
+            }
+        });
+
+        hero.addEventListener('pointerleave', clearHeroSpotlight);
+    }
+
     function handleReducedMotionChange(event) {
         prefersReducedMotion = event.matches;
         if (servicesArc) {
             servicesArc.classList.toggle('is-instant', prefersReducedMotion);
+        }
+        if (prefersReducedMotion) {
+            clearHeroSpotlight();
         }
     }
 
