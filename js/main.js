@@ -1,75 +1,108 @@
 document.addEventListener('DOMContentLoaded', function () {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.documentElement.classList.add('js');
 
-    function computeArcLayout(count, options) {
-        const settings = {
-            radius: 900,
-            stepDeg: 13,
-            glideFactor: 0.5,
-            rotationFactor: 0.7,
-            focusIndex: (count - 1) / 2,
-            ...options
-        };
-        const glideDeg = ((count - 1) / 2 - settings.focusIndex) * settings.stepDeg * settings.glideFactor;
-        return Array.from({ length: count }, (_, index) => {
-            const thetaDeg = (index - (count - 1) / 2) * settings.stepDeg + glideDeg;
-            const rad = thetaDeg * Math.PI / 180;
-            return {
-                x: settings.radius * Math.sin(rad),
-                y: settings.radius * (1 - Math.cos(rad)),
-                rotation: thetaDeg * settings.rotationFactor
-            };
-        });
-    }
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let prefersReducedMotion = reducedMotionQuery.matches;
+    const arcApi = window.ServicesArc || {};
 
     const servicesArc = document.querySelector('.services-arc');
     const arcStage = servicesArc ? servicesArc.querySelector('.services-arc-stage') : null;
     const arcCards = servicesArc ? [...servicesArc.querySelectorAll('.service-card')] : [];
+    const servicesArcStatus = servicesArc ? servicesArc.querySelector('.services-arc-status') : null;
+    const arcGuide = servicesArc ? servicesArc.querySelector('.services-arc-guide') : null;
+    const arcGuidePath = arcGuide ? arcGuide.querySelector('path') : null;
     const arcMedia = window.matchMedia('(min-width: 900px)');
+    const arcCardTitles = arcCards.map(card => {
+        const heading = card.querySelector('h3');
+        return heading ? heading.textContent.trim() : card.id;
+    });
     let arcFocusIndex = 1;
     let arcFrame = null;
+    let arcLastLayout = null;
+    let arcLastGeometry = null;
+
+    function clearArcState() {
+        arcCards.forEach(card => {
+            ['--arc-x', '--arc-y', '--arc-rot', '--arc-z'].forEach(prop => card.style.removeProperty(prop));
+            card.classList.remove('is-active');
+            card.removeAttribute('aria-current');
+        });
+        if (arcStage) arcStage.style.removeProperty('height');
+        if (arcGuide) arcGuide.removeAttribute('viewBox');
+        if (arcGuidePath) arcGuidePath.setAttribute('d', '');
+        if (servicesArcStatus) servicesArcStatus.textContent = '';
+        arcLastLayout = null;
+        arcLastGeometry = null;
+    }
 
     function renderServicesArc() {
         if (!servicesArc || !arcStage || !arcCards.length) return;
+        if (!arcApi.computeArcLayout || !arcApi.solveArcGeometry || !arcApi.buildGuidePath) return;
 
         if (!arcMedia.matches) {
-            arcCards.forEach(card => {
-                ['--arc-x', '--arc-y', '--arc-rot', '--arc-z'].forEach(prop => card.style.removeProperty(prop));
-                card.classList.remove('is-active');
-                card.removeAttribute('aria-current');
-            });
-            arcStage.style.removeProperty('height');
+            clearArcState();
             return;
         }
 
+        // Layout reads: gather every measurement before any style write.
         const stageWidth = arcStage.clientWidth;
-        const cardWidth = arcCards[0].offsetWidth;
-        const padding = 16;
-        const radius = Math.max(620, stageWidth * 0.72);
-        const halfSpanRatio = (stageWidth / 2 - cardWidth / 2 - padding) / radius;
-        const maxHalfAngle = Math.asin(Math.min(0.9, Math.max(0.1, halfSpanRatio))) * 180 / Math.PI;
-        const maxGlide = (arcCards.length - 1) * 0.25;
-        const stepDeg = Math.min(13, maxHalfAngle / ((arcCards.length - 1) / 2 + maxGlide));
+        const cardWidths = arcCards.map(card => card.offsetWidth);
+        const cardHeights = arcCards.map(card => card.offsetHeight);
+        const cardWidth = Math.max(...cardWidths);
+        const cardHeight = Math.max(...cardHeights);
 
-        const layout = computeArcLayout(arcCards.length, { radius, stepDeg, focusIndex: arcFocusIndex });
-        let tallest = 0;
+        const geometry = arcApi.solveArcGeometry({
+            count: arcCards.length,
+            stageWidth,
+            cardWidth,
+            cardHeight
+        });
+        const layout = arcApi.computeArcLayout(arcCards.length, {
+            radius: geometry.radius,
+            stepDeg: geometry.stepDeg,
+            glideFactor: geometry.glideFactor,
+            rotationFactor: geometry.rotationFactor,
+            focusIndex: arcFocusIndex
+        });
+        const stageHeight = Math.ceil(geometry.bounds.maxY + 20);
+        const guidePath = arcApi.buildGuidePath({
+            stageWidth,
+            cardHeight,
+            radius: geometry.radius,
+            stepDeg: geometry.stepDeg,
+            glideFactor: geometry.glideFactor,
+            focusIndex: arcFocusIndex,
+            count: arcCards.length,
+            offsetY: geometry.offsetY
+        });
+        const statusText = `Focused service: ${arcCardTitles[arcFocusIndex]}`;
 
+        // Writes.
         arcCards.forEach((card, index) => {
             const slot = layout[index];
             card.style.setProperty('--arc-x', `${slot.x.toFixed(2)}px`);
-            card.style.setProperty('--arc-y', `${slot.y.toFixed(2)}px`);
+            card.style.setProperty('--arc-y', `${(slot.y + geometry.offsetY).toFixed(2)}px`);
             card.style.setProperty('--arc-rot', `${slot.rotation.toFixed(2)}deg`);
-            card.style.setProperty('--arc-z', String(20 - Math.abs(index - arcFocusIndex)));
+            card.style.setProperty('--arc-z', String(10 - Math.abs(index - arcFocusIndex)));
             card.classList.toggle('is-active', index === arcFocusIndex);
             if (index === arcFocusIndex) {
                 card.setAttribute('aria-current', 'true');
             } else {
                 card.removeAttribute('aria-current');
             }
-            tallest = Math.max(tallest, card.offsetHeight + slot.y);
         });
-
-        arcStage.style.height = `${Math.ceil(tallest + 48)}px`;
+        arcStage.style.height = `${stageHeight}px`;
+        if (arcGuide) {
+            arcGuide.setAttribute('viewBox', `0 0 ${stageWidth} ${stageHeight}`);
+        }
+        if (arcGuidePath) {
+            arcGuidePath.setAttribute('d', guidePath);
+        }
+        if (servicesArcStatus) {
+            servicesArcStatus.textContent = statusText;
+        }
+        arcLastLayout = layout;
+        arcLastGeometry = geometry;
     }
 
     function scheduleServicesArcRender() {
@@ -269,14 +302,36 @@ document.addEventListener('DOMContentLoaded', function () {
             const target = document.querySelector(targetSelector);
             if (!target) return;
 
-            if (target.id.startsWith('service-')) {
+            const isServiceCard = target.id.startsWith('service-') && arcCards.includes(target);
+            if (isServiceCard) {
                 const cardIndex = arcCards.indexOf(target);
-                if (cardIndex !== -1) setServicesArcFocus(cardIndex);
+                setServicesArcFocus(cardIndex);
             }
 
             event.preventDefault();
             const navOffset = navbar ? navbar.offsetHeight + 12 : 0;
-            const targetTop = target.getBoundingClientRect().top + window.scrollY - navOffset;
+            let targetTop = target.getBoundingClientRect().top + window.scrollY - navOffset;
+
+            if (isServiceCard && arcMedia.matches && arcLastGeometry && arcLastLayout && arcApi.getArcCardBounds) {
+                const cardIndex = arcCards.indexOf(target);
+                const slot = arcLastLayout[cardIndex];
+                const bounds = arcApi.getArcCardBounds(
+                    { ...slot, y: slot.y + arcLastGeometry.offsetY },
+                    {
+                        cardWidth: target.offsetWidth,
+                        cardHeight: target.offsetHeight,
+                        rotation: 0,
+                        state: 'active'
+                    }
+                );
+                const stageTop = arcStage.getBoundingClientRect().top + window.scrollY;
+                targetTop = stageTop + bounds.top - navOffset;
+            }
+
+            if (isServiceCard) {
+                target.focus({ preventScroll: true });
+            }
+
             window.scrollTo({
                 top: Math.max(0, targetTop),
                 behavior: prefersReducedMotion ? 'auto' : 'smooth'
@@ -609,10 +664,21 @@ document.addEventListener('DOMContentLoaded', function () {
         measureBounds();
     }
 
-    if (servicesArc) {
-        if (prefersReducedMotion) {
-            servicesArc.classList.add('is-instant');
+    function handleReducedMotionChange(event) {
+        prefersReducedMotion = event.matches;
+        if (servicesArc) {
+            servicesArc.classList.toggle('is-instant', prefersReducedMotion);
         }
+    }
+
+    if (typeof reducedMotionQuery.addEventListener === 'function') {
+        reducedMotionQuery.addEventListener('change', handleReducedMotionChange);
+    } else if (typeof reducedMotionQuery.addListener === 'function') {
+        reducedMotionQuery.addListener(handleReducedMotionChange);
+    }
+
+    if (servicesArc) {
+        servicesArc.classList.toggle('is-instant', prefersReducedMotion);
 
         const arcPrev = servicesArc.querySelector('[data-arc-step="prev"]');
         const arcNext = servicesArc.querySelector('[data-arc-step="next"]');

@@ -186,6 +186,18 @@ section[id] {
     padding-inline: clamp(1rem, 3vw, 3.5rem);
 }
 
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 /* ============================================
    NAVBAR
    ============================================ */
@@ -2859,45 +2871,40 @@ section[id] {
     }
 }
 
-/* Visible circular fan arc (desktop) */
+/* Visible circular fan arc (desktop, enhanced only) */
 @media (min-width: 900px) {
-    .services-arc-stage {
+    .js .services-arc-stage {
         display: block;
         position: relative;
-        height: 560px;
     }
 
-    .services-arc-guide {
+    .js .services-arc-guide {
         display: block;
         position: absolute;
-        inset: auto 0 0;
+        inset: 0;
         width: 100%;
-        height: 150px;
+        height: 100%;
         overflow: visible;
         pointer-events: none;
         stroke: var(--border-strong);
     }
 
-    .services-arc-guide path {
+    .js .services-arc-guide path {
         fill: none;
         stroke-width: 1.5;
         stroke-dasharray: 5 9;
         stroke-linecap: round;
     }
 
-    .services-arc-guide circle {
-        fill: var(--primary-soft);
-        stroke: var(--primary);
-        stroke-width: 1;
-    }
-
-    .services-arc .service-card {
+    .js .services-arc .service-card {
         position: absolute;
         left: 50%;
         top: 0;
-        width: clamp(15rem, 21vw, 18rem);
+        width: clamp(12rem, 20vw, 17.5rem);
+        padding: clamp(1.25rem, 1.8vw, 1.625rem);
         cursor: pointer;
         transform-origin: 50% 85%;
+        touch-action: manipulation;
         translate: calc(-50% + var(--arc-x, 0px)) var(--arc-y, 0px);
         rotate: var(--arc-rot, 0deg);
         z-index: var(--arc-z, 1);
@@ -2908,9 +2915,8 @@ section[id] {
         transition: none;
     }
 
-    .services-arc .service-card.is-active,
-    .services-arc .service-card:hover,
-    .services-arc .service-card:focus-within {
+    .js .services-arc .service-card.is-active,
+    .js .services-arc .service-card:focus-within {
         rotate: 0deg;
         scale: 1.025;
         transform: translateY(-0.65rem);
@@ -2919,13 +2925,27 @@ section[id] {
         box-shadow: var(--shadow-lg);
     }
 
-    .services-arc .service-card.is-active::before,
-    .services-arc .service-card:hover::before,
-    .services-arc .service-card:focus-within::before {
+    .js .services-arc .service-card.is-active::before,
+    .js .services-arc .service-card:focus-within::before {
         transform: scaleX(1);
     }
 
-    .services-arc-controls {
+    .services-arc:hover .service-card.is-active:not(:hover),
+    .services-arc:focus-within .service-card.is-active:not(:focus-within) {
+        rotate: var(--arc-rot, 0deg);
+        scale: 1;
+        transform: none;
+        z-index: var(--arc-z, 1);
+        border-color: var(--border);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .services-arc:hover .service-card.is-active:not(:hover)::before,
+    .services-arc:focus-within .service-card.is-active:not(:focus-within)::before {
+        transform: scaleX(0);
+    }
+
+    .js .services-arc-controls {
         display: flex;
         justify-content: center;
         align-items: center;
@@ -2953,6 +2973,21 @@ section[id] {
         border-color: var(--primary);
         color: var(--primary);
         background: var(--primary-soft);
+    }
+}
+
+@media (hover: hover) {
+    .js .services-arc .service-card:hover {
+        rotate: 0deg;
+        scale: 1.025;
+        transform: translateY(-0.65rem);
+        z-index: 30;
+        border-color: var(--primary);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .js .services-arc .service-card:hover::before {
+        transform: scaleX(1);
     }
 }
 
