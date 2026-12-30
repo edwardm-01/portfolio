@@ -10,7 +10,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const arcCards = servicesArc ? [...servicesArc.querySelectorAll('.service-card')] : [];
     const servicesArcStatus = servicesArc ? servicesArc.querySelector('.services-arc-status') : null;
     const arcGuide = servicesArc ? servicesArc.querySelector('.services-arc-guide') : null;
-    const arcGuidePath = arcGuide ? arcGuide.querySelector('path') : null;
+    let arcGuidePath = arcGuide ? arcGuide.querySelector('path') : null;
+    if (arcGuide && !arcGuidePath) {
+        arcGuidePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        arcGuide.appendChild(arcGuidePath);
+    }
     const arcMedia = window.matchMedia('(min-width: 900px)');
     const arcCardTitles = arcCards.map(card => {
         const heading = card.querySelector('h3');
@@ -20,6 +24,18 @@ document.addEventListener('DOMContentLoaded', function () {
     let arcFrame = null;
     let arcLastLayout = null;
     let arcLastGeometry = null;
+    let arcHasRendered = false;
+    let arcLastAnnouncedFocus = null;
+
+    function getLayoutDocumentTop(element) {
+        let top = 0;
+        let node = element;
+        while (node) {
+            top += node.offsetTop;
+            node = node.offsetParent;
+        }
+        return top;
+    }
 
     function clearArcState() {
         arcCards.forEach(card => {
@@ -98,9 +114,12 @@ document.addEventListener('DOMContentLoaded', function () {
         if (arcGuidePath) {
             arcGuidePath.setAttribute('d', guidePath);
         }
-        if (servicesArcStatus) {
+        if (servicesArcStatus && arcHasRendered && arcFocusIndex !== arcLastAnnouncedFocus
+            && servicesArcStatus.textContent !== statusText) {
             servicesArcStatus.textContent = statusText;
         }
+        arcLastAnnouncedFocus = arcFocusIndex;
+        arcHasRendered = true;
         arcLastLayout = layout;
         arcLastGeometry = geometry;
     }
@@ -117,6 +136,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!arcCards.length) return;
         arcFocusIndex = ((index % arcCards.length) + arcCards.length) % arcCards.length;
         renderServicesArc();
+    }
+
+    function moveServicesArcFocus(delta) {
+        if (!arcCards.length) return;
+        const nextIndex = ((arcFocusIndex + delta) % arcCards.length + arcCards.length) % arcCards.length;
+        setServicesArcFocus(nextIndex);
+        arcCards[nextIndex].focus({ preventScroll: true });
     }
     const currentYear = document.getElementById('currentYear');
     if (currentYear) {
@@ -324,7 +350,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         state: 'active'
                     }
                 );
-                const stageTop = arcStage.getBoundingClientRect().top + window.scrollY;
+                const stageTop = getLayoutDocumentTop(arcStage);
                 targetTop = stageTop + bounds.top - navOffset;
             }
 
@@ -701,10 +727,10 @@ document.addEventListener('DOMContentLoaded', function () {
             if (event.target.closest('a, button')) return;
             if (event.key === 'ArrowLeft') {
                 event.preventDefault();
-                setServicesArcFocus(arcFocusIndex - 1);
+                moveServicesArcFocus(-1);
             } else if (event.key === 'ArrowRight') {
                 event.preventDefault();
-                setServicesArcFocus(arcFocusIndex + 1);
+                moveServicesArcFocus(1);
             } else if ((event.key === 'Enter' || event.key === ' ') && event.target.classList.contains('service-card')) {
                 event.preventDefault();
                 const index = arcCards.indexOf(event.target);
@@ -719,6 +745,14 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         renderServicesArc();
+
+        if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+            document.fonts.ready.then(scheduleServicesArcRender);
+        }
+        if ('ResizeObserver' in window) {
+            const arcResizeObserver = new ResizeObserver(scheduleServicesArcRender);
+            arcCards.forEach(card => arcResizeObserver.observe(card));
+        }
     }
 
     const CHALLENGE_SERVICES = [

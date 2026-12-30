@@ -225,9 +225,7 @@
             glideFactor: 0.18,
             focusIndex: 1.5,
             count: 4,
-            originY: 0.85,
             gap: 12,
-            pad: 24,
             offsetY: 0,
             ...options
         };

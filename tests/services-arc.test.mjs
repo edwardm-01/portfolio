@@ -54,6 +54,8 @@ test('guide keeps the dashed rail without drifting static dots and is drawn by j
     const section = servicesSection();
     assert.match(section, /<svg[^>]*class="services-arc-guide"[\s\S]*?<\/svg>/);
     assert.doesNotMatch(section, /<circle\b/);
+    assert.doesNotMatch(section, /<path\b/);
+    assert.match(js, /createElementNS\('http:\/\/www\.w3\.org\/2000\/svg',\s*'path'\)/);
     assert.match(html, /<script src="\/js\/services-arc\.js"><\/script>\s*<script src="\/js\/main\.js">/);
 });
 
@@ -85,9 +87,17 @@ test('arc hover is gated behind hover capability and sits above the active card'
     assert.match(activeRule[1], /z-index:\s*20/);
 });
 
-test('active lift yields to hover so only one card lifts', () => {
-    assert.match(css, /\.services-arc:hover \.service-card\.is-active:not\(:hover\)/);
-    assert.match(css, /\.services-arc:focus-within \.service-card\.is-active:not\(:focus-within\)/);
+test('active lift yields only when another card is hovered or focused', () => {
+    assert.match(css, /\.services-arc:has\(\.service-card:hover\) \.service-card\.is-active:not\(:hover\)/);
+    assert.match(css, /\.services-arc:has\(\.service-card:focus-within\) \.service-card\.is-active:not\(:focus-within\)/);
+    assert.doesNotMatch(css, /\.services-arc:hover \.service-card\.is-active/);
+    assert.doesNotMatch(css, /\.services-arc:focus-within \.service-card\.is-active/);
+});
+
+test('new button and challenge link hover styles require hover capability', () => {
+    const hoverBlocks = [...css.matchAll(/@media \(hover: hover\) \{([\s\S]*?)\n\}/g)].map(match => match[1]);
+    assert.ok(hoverBlocks.some(block => /\.services-arc-btn:hover\s*\{/.test(block)), 'arc button hover must be hover-gated');
+    assert.ok(hoverBlocks.some(block => /\.challenge-result a:hover\s*\{/.test(block)), 'challenge link hover must be hover-gated');
 });
 
 test('sr-only utility and progressive enhancement defaults exist', () => {
@@ -216,6 +226,9 @@ test('js wires geometry module, focus navigation, resize, live status and anchor
     assert.match(js, /target\.id\.startsWith\('service-'\)/);
     assert.match(js, /servicesArcStatus\.textContent/);
     assert.match(js, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)[\s\S]*?addEventListener\('change'/);
+    assert.match(js, /document\.fonts\.ready/);
+    assert.match(js, /ResizeObserver/);
+    assert.match(js, /\[nextIndex\]\.focus\(\{\s*preventScroll:\s*true\s*\}\)/);
 });
 
 test('arc render batches layout reads before style writes', () => {
@@ -247,7 +260,9 @@ test('reduced motion disables arc transitions', () => {
 test('anchor navigation focuses matching service card at its final position', () => {
     assert.match(js, /target\.id\.startsWith\('service-'\)[\s\S]*?setServicesArcFocus/);
     assert.match(js, /target\.focus\(\{\s*preventScroll:\s*true\s*\}\)/);
-    assert.match(js, /arcStage\.getBoundingClientRect\(\)\.top[\s\S]*?bounds\.top|bounds\.top[\s\S]*?arcStage\.getBoundingClientRect\(\)\.top/);
+    assert.match(js, /function getLayoutDocumentTop[\s\S]*?offsetTop[\s\S]*?offsetParent/);
+    assert.match(js, /stageTop\s*=\s*getLayoutDocumentTop\(arcStage\)/);
+    assert.match(js, /targetTop\s*=\s*stageTop\s*\+\s*bounds\.top/);
 });
 
 test('card click handler ignores CTA links', () => {

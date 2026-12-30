@@ -136,7 +136,7 @@ export async function launchBrowser() {
             return;
         }
         const list = listeners.get(message.method) || [];
-        list.forEach(fn => fn(message.params));
+        [...list].forEach(fn => fn(message.params));
     });
 
     function send(method, params = {}) {
@@ -150,6 +150,12 @@ export async function launchBrowser() {
     function on(method, fn) {
         if (!listeners.has(method)) listeners.set(method, []);
         listeners.get(method).push(fn);
+        return () => {
+            const list = listeners.get(method);
+            if (!list) return;
+            const index = list.indexOf(fn);
+            if (index !== -1) list.splice(index, 1);
+        };
     }
 
     async function evaluate(expression) {
@@ -174,12 +180,9 @@ export async function launchBrowser() {
     }
 
     async function navigate(url) {
+        const loaded = waitForEvent('Page.loadEventFired');
         await send('Page.navigate', { url });
-        for (let attempt = 0; attempt < 100; attempt++) {
-            const state = await evaluate('document.readyState');
-            if (state === 'complete') break;
-            await new Promise(resolve => setTimeout(resolve, 50));
-        }
+        await loaded;
         await evaluate(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))`);
         await new Promise(resolve => setTimeout(resolve, 80));
     }
@@ -191,9 +194,18 @@ export async function launchBrowser() {
 
     function waitForEvent(method, timeout = 8000) {
         return new Promise((resolve, reject) => {
-            const timer = setTimeout(() => reject(new Error(`Timed out waiting for ${method}`)), timeout);
-            on(method, params => {
+            let settled = false;
+            let unsubscribe = () => {};
+            const timer = setTimeout(() => {
+                settled = true;
+                unsubscribe();
+                reject(new Error(`Timed out waiting for ${method}`));
+            }, timeout);
+            unsubscribe = on(method, params => {
+                if (settled) return;
+                settled = true;
                 clearTimeout(timer);
+                unsubscribe();
                 resolve(params);
             });
         });

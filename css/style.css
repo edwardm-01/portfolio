@@ -2930,8 +2930,8 @@ section[id] {
         transform: scaleX(1);
     }
 
-    .services-arc:hover .service-card.is-active:not(:hover),
-    .services-arc:focus-within .service-card.is-active:not(:focus-within) {
+    .services-arc:has(.service-card:hover) .service-card.is-active:not(:hover),
+    .services-arc:has(.service-card:focus-within) .service-card.is-active:not(:focus-within) {
         rotate: var(--arc-rot, 0deg);
         scale: 1;
         transform: none;
@@ -2940,8 +2940,8 @@ section[id] {
         box-shadow: var(--shadow-sm);
     }
 
-    .services-arc:hover .service-card.is-active:not(:hover)::before,
-    .services-arc:focus-within .service-card.is-active:not(:focus-within)::before {
+    .services-arc:has(.service-card:hover) .service-card.is-active:not(:hover)::before,
+    .services-arc:has(.service-card:focus-within) .service-card.is-active:not(:focus-within)::before {
         transform: scaleX(0);
     }
 
@@ -2969,11 +2969,6 @@ section[id] {
         transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background-color 0.2s var(--ease);
     }
 
-    .services-arc-btn:hover {
-        border-color: var(--primary);
-        color: var(--primary);
-        background: var(--primary-soft);
-    }
 }
 
 @media (hover: hover) {
@@ -2988,6 +2983,12 @@ section[id] {
 
     .js .services-arc .service-card:hover::before {
         transform: scaleX(1);
+    }
+
+    .services-arc-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-soft);
     }
 }
 
@@ -3375,18 +3376,20 @@ section[id] {
     text-decoration: none;
 }
 
-.challenge-result a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
 .challenge-result a i {
     font-size: 0.75rem;
     transition: transform 0.2s var(--ease);
 }
 
-.challenge-result a:hover i {
-    transform: translateX(2px);
+@media (hover: hover) {
+    .challenge-result a:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .challenge-result a:hover i {
+        transform: translateX(2px);
+    }
 }
 
 .technical-capabilities {
