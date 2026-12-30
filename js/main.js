@@ -720,4 +720,52 @@ document.addEventListener('DOMContentLoaded', function () {
 
         renderServicesArc();
     }
+
+    const CHALLENGE_SERVICES = [
+        { href: '#service-websites', name: 'Business Websites & Online Presence' },
+        { href: '#service-software', name: 'Custom Business Software' },
+        { href: '#service-support', name: 'IT Support & Infrastructure' },
+        { href: '#service-consulting', name: 'Digital Transformation & Technical Consulting' }
+    ];
+    const challengeSelects = [...document.querySelectorAll('.business-problem-select')];
+    const challengePanel = document.getElementById('challenge-recommendation');
+    const challengePrompt = challengePanel ? challengePanel.querySelector('.challenge-prompt') : null;
+    const challengeResult = challengePanel ? challengePanel.querySelector('.challenge-result') : null;
+    const challengeName = document.getElementById('challenge-recommendation-name');
+    const challengeLink = document.getElementById('challenge-recommendation-link');
+    let challengeSelection = null;
+
+    function setChallengeSelection(index) {
+        if (!challengeSelects.length) return;
+        let next = index;
+        if (next !== null && (next < 0 || next >= challengeSelects.length)) next = null;
+        if (next !== null && next === challengeSelection) next = null;
+        challengeSelection = next;
+
+        challengeSelects.forEach((button, buttonIndex) => {
+            const selected = buttonIndex === challengeSelection;
+            button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            button.classList.toggle('is-selected', selected);
+            const card = button.closest('.business-problem');
+            if (card) card.classList.toggle('is-selected', selected);
+        });
+
+        if (!challengePanel || !challengePrompt || !challengeResult) return;
+        challengePanel.classList.toggle('is-active', challengeSelection !== null);
+        if (challengeSelection === null) {
+            challengePrompt.hidden = false;
+            challengeResult.hidden = true;
+            return;
+        }
+        const service = CHALLENGE_SERVICES[challengeSelection];
+        if (!service) return;
+        if (challengeName) challengeName.textContent = service.name;
+        if (challengeLink) challengeLink.setAttribute('href', service.href);
+        challengePrompt.hidden = true;
+        challengeResult.hidden = false;
+    }
+
+    challengeSelects.forEach((button, index) => {
+        button.addEventListener('click', () => setChallengeSelection(index));
+    });
 });

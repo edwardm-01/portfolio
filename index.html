@@ -240,25 +240,60 @@
         </div>
         <div class="business-problems">
             <article class="business-problem" data-reveal data-reveal-delay="1">
-                <h3>Customers have trouble finding or understanding your business.</h3>
+                <h3>
+                    <button type="button" class="problem-select business-problem-select" aria-pressed="false" aria-controls="challenge-recommendation">
+                        <span class="problem-index" aria-hidden="true">01</span>
+                        <span class="business-problem-title">Customers have trouble finding or understanding your business.</span>
+                        <span class="problem-check" aria-hidden="true"></span>
+                    </button>
+                    <span class="business-problem-fallback">Customers have trouble finding or understanding your business.</span>
+                </h3>
                 <p>A clear, mobile-friendly website can explain your services and give people a direct path to enquire.</p>
                 <a href="#contact">Improve your online presence</a>
             </article>
             <article class="business-problem" data-reveal data-reveal-delay="2">
-                <h3>Too much work depends on manual steps.</h3>
+                <h3>
+                    <button type="button" class="problem-select business-problem-select" aria-pressed="false" aria-controls="challenge-recommendation">
+                        <span class="problem-index" aria-hidden="true">02</span>
+                        <span class="business-problem-title">Too much work depends on manual steps.</span>
+                        <span class="problem-check" aria-hidden="true"></span>
+                    </button>
+                    <span class="business-problem-fallback">Too much work depends on manual steps.</span>
+                </h3>
                 <p>Practical digital tools can bring records and repeatable workflows into one easier-to-manage place.</p>
                 <a href="#contact">Simplify a workflow</a>
             </article>
             <article class="business-problem" data-reveal data-reveal-delay="3">
-                <h3>Technology interruptions keep pulling people away from their work.</h3>
+                <h3>
+                    <button type="button" class="problem-select business-problem-select" aria-pressed="false" aria-controls="challenge-recommendation">
+                        <span class="problem-index" aria-hidden="true">03</span>
+                        <span class="business-problem-title">Technology interruptions keep pulling people away from their work.</span>
+                        <span class="problem-check" aria-hidden="true"></span>
+                    </button>
+                    <span class="business-problem-fallback">Technology interruptions keep pulling people away from their work.</span>
+                </h3>
                 <p>Systematic troubleshooting and infrastructure support help identify the cause and guide the next fix.</p>
                 <a href="#contact">Get IT support</a>
             </article>
             <article class="business-problem" data-reveal data-reveal-delay="4">
-                <h3>Your current systems no longer fit the way the business works.</h3>
+                <h3>
+                    <button type="button" class="problem-select business-problem-select" aria-pressed="false" aria-controls="challenge-recommendation">
+                        <span class="problem-index" aria-hidden="true">04</span>
+                        <span class="business-problem-title">Your current systems no longer fit the way the business works.</span>
+                        <span class="problem-check" aria-hidden="true"></span>
+                    </button>
+                    <span class="business-problem-fallback">Your current systems no longer fit the way the business works.</span>
+                </h3>
                 <p>Review existing processes and options before choosing a practical improvement plan.</p>
                 <a href="#contact">Review your options</a>
             </article>
+        </div>
+        <div class="challenge-recommendation" id="challenge-recommendation" aria-live="polite">
+            <p class="challenge-prompt">Select the symptom that sounds most like your business to see a sensible starting point.</p>
+            <p class="challenge-result" hidden>
+                Starting point: <strong id="challenge-recommendation-name"></strong>
+                <a href="#service-websites" id="challenge-recommendation-link">See the service <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </p>
         </div>
     </div>
 </section>
