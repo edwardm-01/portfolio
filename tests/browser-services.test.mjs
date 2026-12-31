@@ -78,7 +78,9 @@ test('browser: card geometry stays inside stage and viewport across widths and f
             arc.classList.add('is-instant');
             window.scrollTo({ top: document.getElementById('services').offsetTop, behavior: 'instant' });
         })()`);
-        for (let focus = 0; focus < 4; focus++) {
+        const cardCount = await browser.evaluate(`document.querySelectorAll('.service-card').length`);
+        assert.equal(cardCount, 5);
+        for (let focus = 0; focus < cardCount; focus++) {
             await browser.evaluate(`(() => {
                 const cards = [...document.querySelectorAll('.service-card')];
                 cards[${focus}].click();
@@ -107,7 +109,7 @@ test('browser: card geometry stays inside stage and viewport across widths and f
             assert.equal(active[0].zIndex, '20');
             assert.equal(state.statusText, `Focused service: ${active[0].title}`);
 
-            for (let i = 0; i < 3; i++) {
+            for (let i = 0; i < state.cards.length - 1; i++) {
                 const spacing = state.cards[i + 1].slotX - state.cards[i].slotX;
                 const overlapRatio = (state.cards[i].layoutWidth - spacing) / state.cards[i].layoutWidth;
                 assert.ok(spacing > 0, 'card order preserved');
@@ -121,11 +123,11 @@ test('browser: card geometry stays inside stage and viewport across widths and f
 test('browser: footer anchor scrolls to final card position and moves DOM focus', { skip: skipReason }, async () => {
     await browser.setViewport(1440, 900);
     await browser.navigate(`${url}/`);
-    await browser.evaluate(`document.querySelector('footer a[href="#service-consulting"]').click()`);
+    await browser.evaluate(`document.querySelector('footer a[href="#service-automation"]').click()`);
     const readAnchorState = `(() => {
         const navbar = document.querySelector('.navbar');
         const navbarBottom = navbar ? navbar.getBoundingClientRect().bottom : 0;
-        const card = document.getElementById('service-consulting');
+        const card = document.getElementById('service-automation');
         const rect = card.getBoundingClientRect();
         return {
             activeId: document.activeElement ? document.activeElement.id : '',
@@ -144,14 +146,14 @@ test('browser: footer anchor scrolls to final card position and moves DOM focus'
         const stable = previous
             && Math.abs(result.cardTop - previous.cardTop) < 0.25
             && Math.abs(result.scrollY - previous.scrollY) < 0.25;
-        if (result.activeId === 'service-consulting' && result.isActive && stable
+        if (result.activeId === 'service-automation' && result.isActive && stable
             && result.cardTop >= result.navbarBottom - 1
             && result.cardTop <= result.navbarBottom + 24) {
             break;
         }
         previous = result;
     }
-    assert.equal(result.activeId, 'service-consulting');
+    assert.equal(result.activeId, 'service-automation');
     assert.equal(result.isActive, true);
     assert.equal(result.activeCount, 1);
     assert.ok(result.cardTop >= result.navbarBottom - 1, `card top ${result.cardTop.toFixed(1)} sits under navbar bottom ${result.navbarBottom.toFixed(1)}`);
@@ -161,11 +163,11 @@ test('browser: footer anchor scrolls to final card position and moves DOM focus'
 test('browser: footer anchor still focuses the service card below 900px in grid fallback', { skip: skipReason }, async () => {
     await browser.setViewport(760, 900);
     await browser.navigate(`${url}/`);
-    await browser.evaluate(`document.querySelector('footer a[href="#service-consulting"]').click()`);
+    await browser.evaluate(`document.querySelector('footer a[href="#service-automation"]').click()`);
     const read = `(() => {
         const navbar = document.querySelector('.navbar');
         const navbarBottom = navbar ? navbar.getBoundingClientRect().bottom : 0;
-        const card = document.getElementById('service-consulting');
+        const card = document.getElementById('service-automation');
         const rect = card.getBoundingClientRect();
         return {
             activeId: document.activeElement ? document.activeElement.id : '',
@@ -183,11 +185,11 @@ test('browser: footer anchor still focuses the service card below 900px in grid 
         const stable = previous
             && Math.abs(state.cardTop - previous.cardTop) < 0.25
             && Math.abs(state.scrollY - previous.scrollY) < 0.25;
-        if (state.activeId === 'service-consulting' && stable && state.cardTop >= state.navbarBottom - 1) break;
+        if (state.activeId === 'service-automation' && stable && state.cardTop >= state.navbarBottom - 1) break;
         previous = state;
     }
     assert.equal(state.position, 'relative', 'below 900px the card stays in the grid flow');
-    assert.equal(state.activeId, 'service-consulting');
+    assert.equal(state.activeId, 'service-automation');
     assert.ok(state.cardTop >= state.navbarBottom - 1, `card top ${state.cardTop.toFixed(1)} sits under navbar bottom ${state.navbarBottom.toFixed(1)}`);
 });
 
@@ -198,7 +200,7 @@ test('browser: hovering one card lifts only it and brings it above the active ca
         const arc = document.querySelector('.services-arc');
         arc.classList.add('is-instant');
         window.scrollTo({ top: document.getElementById('services').offsetTop + 120, behavior: 'instant' });
-        document.querySelectorAll('.service-card')[3].click();
+        document.querySelectorAll('.service-card')[4].click();
     })()`);
     await new Promise(resolve => setTimeout(resolve, 150));
     const candidates = await browser.evaluate(`(() => {
@@ -236,10 +238,10 @@ test('browser: hovering one card lifts only it and brings it above the active ca
     }
     assert.ok(state, 'hover candidates existed');
     const hovered = state.cards[0];
-    const active = state.cards[3];
+    const active = state.cards[4];
     assert.equal(hovered.zIndex, '30', 'hovered card should paint above active card');
     assert.equal(hovered.rotate, '0deg');
-    assert.equal(active.zIndex, String(10 - Math.abs(3 - 3)), 'active card yields stacking while another card is hovered');
+    assert.equal(active.zIndex, String(10 - Math.abs(4 - 4)), 'active card yields stacking while another card is hovered');
     assert.equal(active.scale, '1', 'active card lift is suppressed while another card is hovered');
     assert.equal(active.transform, 'none', 'active card transform lift is suppressed while another card is hovered');
     const liftedCount = state.cards.filter(card => card.transform !== 'none').length;
@@ -282,12 +284,13 @@ test('browser: keyboard region focus, arrows and controls keep the active card v
 
     const initial = await browser.evaluate(readFocusState);
     assert.equal(initial.statusText, '', 'initial render should not write the live status');
+    assert.equal(initial.activeIndex, 2, 'the middle service starts focused for five cards');
     await browser.evaluate(`document.querySelector('.services-arc').focus()`);
     await press('ArrowRight');
     let state = await browser.evaluate(readFocusState);
-    assert.equal(state.activeIndex, 2, 'ArrowRight from the region advances to the next service');
-    assert.equal(state.activeId, 'service-support');
-    assert.equal(state.focusedId, 'service-support', 'ArrowRight moves DOM focus to the new active card');
+    assert.equal(state.activeIndex, 3, 'ArrowRight from the region advances to the next service');
+    assert.equal(state.activeId, 'service-consulting');
+    assert.equal(state.focusedId, 'service-consulting', 'ArrowRight moves DOM focus to the new active card');
     assert.equal(state.statusText, state.expectedStatus);
     assert.notEqual(state.transform, 'none', 'active card keeps its lift with card focus');
     assert.equal(state.scale, '1.025');
@@ -302,7 +305,8 @@ test('browser: keyboard region focus, arrows and controls keep the active card v
     })()`);
     await new Promise(resolve => setTimeout(resolve, 80));
     state = await browser.evaluate(readFocusState);
-    assert.equal(state.activeIndex, 3, 'next button advances the arc');
+    assert.equal(state.activeIndex, 4, 'next button advances the arc');
+    assert.equal(state.activeId, 'service-automation');
     assert.ok(state.focusedClass.includes('services-arc-btn'), 'focus stays on the pressed control');
     assert.notEqual(state.transform, 'none', 'active card stays lifted while the control has focus');
     assert.equal(state.scale, '1.025');
@@ -313,7 +317,7 @@ test('browser: keyboard region focus, arrows and controls keep the active card v
     await browser.evaluate(`document.querySelectorAll('.service-card')[1].focus()`);
     await new Promise(resolve => setTimeout(resolve, 60));
     const focusedOther = await browser.evaluate(readFocusState);
-    assert.equal(focusedOther.activeIndex, 3);
+    assert.equal(focusedOther.activeIndex, 4);
     assert.equal(focusedOther.transform, 'none', 'active lift yields while a different card has focus');
     assert.equal(focusedOther.lifted.filter(Boolean).length, 1, 'focused other card becomes the only lifted card');
 

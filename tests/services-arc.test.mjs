@@ -35,14 +35,14 @@ test('services markup provides an accessible arc region, guide, controls, status
     assert.match(section, /class="services-arc-status[^"]*"[^>]*aria-live="polite"|aria-live="polite"[^>]*class="services-arc-status/);
     assert.match(section, /data-arc-step="prev"/);
     assert.match(section, /data-arc-step="next"/);
-    for (const id of ['service-websites', 'service-software', 'service-support', 'service-consulting']) {
+    for (const id of ['service-websites', 'service-software', 'service-support', 'service-consulting', 'service-automation']) {
         assert.match(section, new RegExp(`id="${id}"`));
     }
 });
 
 test('service cards are not tab stops and do not carry data-reveal', () => {
     const cardTags = servicesSection().match(/<article\b[^>]*class="service-card"[^>]*>/g) ?? [];
-    assert.equal(cardTags.length, 4);
+    assert.equal(cardTags.length, 5);
     for (const tag of cardTags) {
         assert.doesNotMatch(tag, /data-reveal/);
         assert.match(tag, /tabindex="-1"/);
@@ -180,6 +180,43 @@ test('solveArcGeometry keeps moved cards inside stage bounds at every width and 
             for (let i = 0; i < 3; i++) {
                 const spacing = layout[i + 1].x - layout[i].x;
                 assert.ok(spacing >= geometryCase.cardWidth - 60.5, `overlap too large at ${geometryCase.stageWidth}: ${spacing}`);
+            }
+        }
+    }
+});
+
+test('solveArcGeometry supports five cards without overflow or overlap drift', () => {
+    const { computeArcLayout, solveArcGeometry, getArcCardBounds } = loadArcApi();
+    const cases = [
+        { stageWidth: 846, cardWidth: 192, cardHeight: 760 },
+        { stageWidth: 1354, cardWidth: 280, cardHeight: 560 },
+        { stageWidth: 1808, cardWidth: 280, cardHeight: 520 }
+    ];
+    for (const geometryCase of cases) {
+        const geometry = solveArcGeometry({ count: 5, ...geometryCase });
+        assert.ok(geometry.stepDeg > 0, `five-card arc should remain fanned at ${geometryCase.stageWidth}`);
+        const limit = geometryCase.stageWidth / 2 - 8;
+        for (let focusIndex = 0; focusIndex < 5; focusIndex++) {
+            const layout = computeArcLayout(5, { ...geometry, focusIndex });
+            for (const slot of layout) {
+                const shifted = { ...slot, y: slot.y + geometry.offsetY };
+                for (const state of ['rotated', 'active']) {
+                    const bounds = getArcCardBounds(shifted, {
+                        cardWidth: geometryCase.cardWidth,
+                        cardHeight: geometryCase.cardHeight,
+                        rotation: state === 'active' ? 0 : slot.rotation,
+                        state
+                    });
+                    assert.ok(bounds.left >= -limit - 0.5, `left overflow ${bounds.left} < ${-limit}`);
+                    assert.ok(bounds.right <= limit + 0.5, `right overflow ${bounds.right} > ${limit}`);
+                    assert.ok(bounds.top >= -1, `top overflow ${bounds.top}`);
+                    assert.ok(bounds.bottom <= geometry.bounds.maxY + 1, `bottom overflow ${bounds.bottom}`);
+                }
+            }
+            for (let i = 0; i < 4; i++) {
+                const spacing = layout[i + 1].x - layout[i].x;
+                const maxOverlap = geometryCase.cardWidth * 0.34 + 0.5;
+                assert.ok(spacing >= geometryCase.cardWidth - maxOverlap, `overlap too large at ${geometryCase.stageWidth}: ${spacing}`);
             }
         }
     }

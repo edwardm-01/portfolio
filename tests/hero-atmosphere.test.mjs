@@ -29,51 +29,40 @@ assert.notEqual(backdropStart, -1, 'hero backdrop missing');
 const backdropEnd = html.indexOf('<div class="container">', backdropStart);
 assert.notEqual(backdropEnd, -1, 'hero container missing');
 const backdrop = html.slice(backdropStart, backdropEnd);
-const svg = backdrop.slice(backdrop.indexOf('<svg'), backdrop.indexOf('</svg>') + 6);
 const reducedMotionBlock = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
 
 test('hero backdrop layers are ordered, one aria-hidden composition', () => {
     assert.match(backdrop, /^<div class="hero-backdrop" aria-hidden="true">/);
-    assert.match(backdrop, /class="hero-aurora hero-aurora--one"/);
-    assert.match(backdrop, /class="hero-aurora hero-aurora--two"/);
-    assert.match(backdrop, /class="hero-aurora hero-aurora--three"/);
     assert.match(backdrop, /class="hero-grid-pattern"/);
-    assert.match(backdrop, /class="hero-dot-pattern"/);
-    assert.match(backdrop, /class="hero-horizon-glow"/);
-    assert.match(backdrop, /class="hero-signal-map"/);
+    assert.match(backdrop, /class="hero-bloom hero-bloom--one"/);
+    assert.match(backdrop, /class="hero-bloom hero-bloom--two"/);
+    assert.match(backdrop, /class="hero-bloom hero-bloom--three"/);
     assert.match(backdrop, /class="hero-spotlight"/);
     assert.match(backdrop, /class="hero-vignette"/);
-    const order = ['hero-aurora--one', 'hero-aurora--two', 'hero-aurora--three', 'hero-gradient-layer', 'hero-grid-pattern', 'hero-dot-pattern', 'hero-horizon-glow', 'hero-signal-map', 'hero-spotlight', 'hero-vignette'];
+    const order = ['hero-grid-pattern', 'hero-bloom--one', 'hero-bloom--two', 'hero-bloom--three', 'hero-spotlight', 'hero-vignette'];
     const positions = order.map(name => backdrop.indexOf(name));
     assert.ok(positions.every(position => position !== -1), `missing layer in order: ${order.filter((_, index) => positions[index] === -1).join(', ')}`);
     assert.deepEqual([...positions].sort((a, b) => a - b), positions, 'backdrop layers should be back-to-front');
+    assert.doesNotMatch(backdrop, /hero-aurora|hero-signal-map|hero-dot-pattern|hero-horizon-glow|hero-gradient-layer/);
 });
 
-test('signal map extends existing tracks with softer flow, pulse nodes and a slow wave', () => {
-    assert.match(svg, /class="signal-track signal-track--soft"/);
-    assert.match(svg, /class="signal-node signal-node--pulse"/);
-    assert.match(svg, /class="signal-wave signal-wave--slow"/);
-    assert.match(svg, /class="signal-track"/);
-    assert.match(svg, /class="signal-node"/);
-});
+test('hero atmosphere styles define architectural grid, blooms, vignette and a gated spotlight', () => {
+    assert.match(css, /@keyframes\s+hero-bloom-drift/);
+    const bloomKeyframes = cssBlock(css, '@keyframes hero-bloom-drift');
+    assert.match(bloomKeyframes, /transform/);
+    assert.match(bloomKeyframes, /opacity/);
 
-test('hero atmosphere styles define aurora drift, dot/horizon/vignette and a gated spotlight', () => {
-    assert.match(css, /@keyframes\s+hero-aurora-drift/);
-    const auroraKeyframes = cssBlock(css, '@keyframes hero-aurora-drift');
-    assert.match(auroraKeyframes, /transform/);
-    assert.match(auroraKeyframes, /opacity/);
+    const bloomRule = css.match(/\.hero-bloom\s*\{([^}]*)\}/);
+    assert.ok(bloomRule, '.hero-bloom base rule missing');
+    assert.match(bloomRule[1], /position:\s*absolute/);
+    assert.match(bloomRule[1], /pointer-events:\s*none/);
+    assert.match(bloomRule[1], /animation:/);
 
-    const auroraRule = css.match(/\.hero-aurora\s*\{([^}]*)\}/);
-    assert.ok(auroraRule, '.hero-aurora base rule missing');
-    assert.match(auroraRule[1], /position:\s*absolute/);
-    assert.match(auroraRule[1], /pointer-events:\s*none/);
+    const gridRule = css.match(/\.hero-grid-pattern\s*\{([^}]*)\}/);
+    assert.ok(gridRule, '.hero-grid-pattern rule missing');
+    assert.match(gridRule[1], /linear-gradient/);
+    assert.match(gridRule[1], /pointer-events:\s*none/);
 
-    const dotRule = css.match(/\.hero-dot-pattern\s*\{([^}]*)\}/);
-    assert.ok(dotRule, '.hero-dot-pattern rule missing');
-    assert.match(dotRule[1], /radial-gradient/);
-    assert.match(dotRule[1], /pointer-events:\s*none/);
-
-    assert.match(css, /\.hero-horizon-glow\s*\{[^}]*pointer-events:\s*none/s);
     assert.match(css, /\.hero-vignette\s*\{[^}]*pointer-events:\s*none/s);
 
     const spotlightRule = css.match(/\.hero-spotlight\s*\{([^}]*)\}/);
@@ -88,12 +77,21 @@ test('hero atmosphere styles define aurora drift, dot/horizon/vignette and a gat
     assert.match(finePointerBlock, /\.hero\.has-pointer\s+\.hero-spotlight\s*\{[^}]*opacity:\s*1/s);
 });
 
-test('reduced motion stops aurora drift, signal flow and pointer spotlight shows', () => {
-    assert.match(reducedMotionBlock, /\.hero-aurora/);
+test('hero visual cards use layered glass, dark system card and dark-theme tokens', () => {
+    assert.match(css, /\.hero-system-card\s*\{[^}]*backdrop-filter:\s*blur/s);
+    assert.match(css, /\.hero-system-card\s*\{[^}]*transform:\s*rotateY\(-17deg\)\s+rotateX\(6deg\)/s);
+    assert.match(css, /\.hero-float\s*\{[^}]*background:\s*var\(--hero-panel-bg\)/s);
+    assert.match(css, /--hero-panel-bg:[^;]*rgba\(255,\s*255,\s*255/s);
+    assert.match(css, /\.hero-orb\s*\{[^}]*radial-gradient/s);
+    assert.match(css, /\[data-theme="dark"\]\s+\.hero\s*\{[^}]*--hero-canvas:\s*#/s);
+    assert.match(css, /\[data-theme="dark"\]\s+\.hero-system-card\s*\{/);
+});
+
+test('reduced motion stops bloom drift, visual float and pointer spotlight', () => {
+    assert.match(reducedMotionBlock, /\.hero-bloom/);
+    assert.match(reducedMotionBlock, /\.hero-float/);
+    assert.match(reducedMotionBlock, /\.hero-orb/);
     assert.match(reducedMotionBlock, /\.hero-spotlight/);
-    assert.match(reducedMotionBlock, /\.signal-track/);
-    assert.match(reducedMotionBlock, /\.signal-wave/);
-    assert.match(reducedMotionBlock, /\.signal-node--pulse/);
     assert.match(reducedMotionBlock, /\.hero-spotlight\s*\{[^}]*opacity:\s*0\s*!important/s);
 });
 

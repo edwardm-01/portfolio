@@ -26,6 +26,16 @@ test.after(async () => {
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+async function waitForAtmosphere(predicate, timeout = 4000) {
+    const start = Date.now();
+    let state = await browser.evaluate(readAtmosphere);
+    while (!predicate(state) && Date.now() - start < timeout) {
+        await wait(50);
+        state = await browser.evaluate(readAtmosphere);
+    }
+    return state;
+}
+
 async function resetEmulation() {
     await browser.send('Emulation.setTouchEmulationEnabled', { enabled: false });
     await browser.send('Emulation.setEmulatedMedia', { features: [] });
@@ -35,7 +45,9 @@ const readAtmosphere = `(() => {
     const hero = document.querySelector('.hero');
     const spotlight = document.querySelector('.hero-spotlight');
     const cta = hero.querySelector('.btn-primary');
-    const layers = ['.hero-aurora--one', '.hero-aurora--two', '.hero-aurora--three', '.hero-grid-pattern', '.hero-dot-pattern', '.hero-horizon-glow', '.hero-signal-map', '.hero-spotlight', '.hero-vignette']
+    const visual = hero.querySelector('.hero-visual');
+    const visualStyle = visual ? getComputedStyle(visual) : null;
+    const layers = ['.hero-grid-pattern', '.hero-bloom--one', '.hero-bloom--two', '.hero-bloom--three', '.hero-spotlight', '.hero-vignette']
         .map(selector => document.querySelector(selector));
     const heroRect = hero.getBoundingClientRect();
     const ctaRect = cta.getBoundingClientRect();
@@ -53,7 +65,9 @@ const readAtmosphere = `(() => {
         pointerX: getComputedStyle(spotlight).getPropertyValue('--hero-pointer-x').trim(),
         pointerY: getComputedStyle(spotlight).getPropertyValue('--hero-pointer-y').trim(),
         spotlightOpacity: Number.parseFloat(getComputedStyle(spotlight).opacity),
-        auroraAnimation: getComputedStyle(document.querySelector('.hero-aurora--one')).animationName,
+        bloomAnimation: getComputedStyle(document.querySelector('.hero-bloom--one')).animationName,
+        visualDisplay: visualStyle ? visualStyle.display : 'missing',
+        visualVisible: Boolean(visual && visualStyle.display !== 'none' && visual.getBoundingClientRect().width > 0),
         ctaHits: Boolean(hit && (hit === cta || cta.contains(hit))),
         ctaVisible: ctaRect.width > 0 && ctaRect.height > 0 && getComputedStyle(cta).visibility !== 'hidden',
         heroText: hero.querySelector('.hero-name').innerText
@@ -65,8 +79,9 @@ test('browser: hero spotlight follows a fine pointer, clears on leave and never 
     await browser.setViewport(1440, 900);
     await browser.navigate(`${url}/`);
     let state = await browser.evaluate(readAtmosphere);
-    assert.equal(state.layerCount, 9);
+    assert.equal(state.layerCount, 6);
     assert.equal(state.allPointerNone, true);
+    assert.equal(state.visualVisible, true, 'hero system visual should show on desktop');
     assert.ok(state.scrollWidth <= state.viewportWidth + 1, `horizontal overflow: ${state.scrollWidth} > ${state.viewportWidth}`);
     assert.equal(state.ctaHits, true);
     assert.equal(state.hasPointer, false);
@@ -92,14 +107,15 @@ test('browser: hero spotlight follows a fine pointer, clears on leave and never 
     assert.equal(state.pointerY, '');
 });
 
-test('browser: mobile hero keeps ambient layers, readable text and no spotlight on touch', { skip: skipReason }, async () => {
+test('browser: mobile hero keeps ambient layers, hides decorative visual, readable text and no spotlight on touch', { skip: skipReason }, async () => {
     await resetEmulation();
     await browser.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
     await browser.setViewport(390, 844);
     await browser.navigate(`${url}/`);
     let state = await browser.evaluate(readAtmosphere);
-    assert.equal(state.layerCount, 9);
+    assert.equal(state.layerCount, 6);
     assert.equal(state.allPointerNone, true);
+    assert.equal(state.visualVisible, false, 'decorative hero visual should stay hidden on mobile');
     assert.ok(state.scrollWidth <= state.viewportWidth + 1, `horizontal overflow: ${state.scrollWidth} > ${state.viewportWidth}`);
     assert.equal(state.ctaVisible, true);
     assert.match(state.heroText, /Help customers find you/);
@@ -111,6 +127,16 @@ test('browser: mobile hero keeps ambient layers, readable text and no spotlight 
     assert.equal(state.pointerX, '');
 });
 
+test('browser: narrow 320px hero has no overflow and keeps the primary CTA visible', { skip: skipReason }, async () => {
+    await resetEmulation();
+    await browser.setViewport(320, 720);
+    await browser.navigate(`${url}/`);
+    const state = await browser.evaluate(readAtmosphere);
+    assert.ok(state.scrollWidth <= state.viewportWidth + 1, `horizontal overflow: ${state.scrollWidth} > ${state.viewportWidth}`);
+    assert.equal(state.ctaVisible, true);
+    assert.equal(state.visualVisible, false);
+});
+
 test('browser: switching to reduced motion live clears spotlight and stops hero, reveal and dialog animation', { skip: skipReason }, async () => {
     await resetEmulation();
     await browser.setViewport(1440, 900);
@@ -119,20 +145,18 @@ test('browser: switching to reduced motion live clears spotlight and stops hero,
     const x = state.heroRect.left + state.heroRect.width * 0.35;
     const y = state.heroRect.top + Math.min(state.heroRect.height * 0.45, state.heroRect.height - 40);
     await browser.mouseMove(x, y);
-    await wait(450);
-    state = await browser.evaluate(readAtmosphere);
+    state = await waitForAtmosphere(current => current.hasPointer && current.spotlightOpacity > 0);
     assert.equal(state.hasPointer, true, 'spotlight should be active before the preference changes');
     assert.ok(state.spotlightOpacity > 0, 'spotlight should be visible before the preference changes');
-    assert.notEqual(state.auroraAnimation, 'none', 'aurora should animate before the preference changes');
+    assert.notEqual(state.bloomAnimation, 'none', 'blooms should animate before the preference changes');
 
     await browser.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-    await wait(300);
-    state = await browser.evaluate(readAtmosphere);
+    state = await waitForAtmosphere(current => !current.hasPointer && current.pointerX === '' && current.spotlightOpacity === 0 && current.bloomAnimation === 'none');
     assert.equal(state.hasPointer, false, 'live reduced motion should clear has-pointer');
     assert.equal(state.pointerX, '');
     assert.equal(state.pointerY, '');
     assert.equal(state.spotlightOpacity, 0, 'live reduced motion should hide the spotlight');
-    assert.equal(state.auroraAnimation, 'none', 'live reduced motion should stop aurora drift');
+    assert.equal(state.bloomAnimation, 'none', 'live reduced motion should stop bloom drift');
 
     const extra = await browser.evaluate(`(() => {
         const target = document.querySelector('#work .section-header[data-reveal]');
@@ -167,7 +191,7 @@ test('browser: reduced motion stops ambient animation and pointer spotlight', { 
     await browser.setViewport(1440, 900);
     await browser.navigate(`${url}/`);
     let state = await browser.evaluate(readAtmosphere);
-    assert.equal(state.auroraAnimation, 'none');
+    assert.equal(state.bloomAnimation, 'none');
     assert.equal(state.spotlightOpacity, 0);
     assert.ok(state.scrollWidth <= state.viewportWidth + 1, `horizontal overflow: ${state.scrollWidth} > ${state.viewportWidth}`);
     assert.equal(state.ctaVisible, true);

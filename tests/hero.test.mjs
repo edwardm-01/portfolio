@@ -22,9 +22,9 @@ const about = section('<section class="section" id="about"');
 test('hero leads with the buyer, the outcome and service clarity', () => {
     assert.match(hero, /class="hero-eyebrow"[\s\S]*?For Kenyan businesses &amp; institutions/);
     assert.doesNotMatch(hero, /Open to projects/);
-    assert.match(hero, /<h1 class="hero-name">Help customers find you\. Cut manual work\. Keep IT running\.<\/h1>/);
+    assert.match(hero, /<h1 class="hero-name">Help customers find you\. Cut manual work\. <span class="hero-accent">Keep IT running\.<\/span><\/h1>/);
     assert.doesNotMatch(hero, /Turn Technology Into a Business Advantage/);
-    assert.match(hero, /class="hero-title">Business websites &middot; Custom software &middot; IT support &amp; networks/);
+    assert.match(hero, /class="hero-title">Business websites &middot; Custom software &middot; Automation &middot; IT support &amp; networks/);
     assert.match(hero, /class="hero-description"[\s\S]*?Practical websites, business software, and IT support&mdash;delivered with clear scope, steady updates, and documentation your team can use\./);
 });
 
@@ -33,7 +33,7 @@ test('hero CTAs give a clear next step and keep the #contact path intact', () =>
     assert.match(hero, /<a href="#work" class="btn btn-outline">[\s\S]*?See live projects[\s\S]*?<\/a>/);
     assert.doesNotMatch(hero, /Discuss Your Business Needs|Explore My Work/);
     assert.match(hero, /class="hero-next-step"[^>]*>Share the problem\. I(?:’|'|&rsquo;)ll reply with a practical next step\./);
-    assert.equal((html.match(/href="#contact"/g) ?? []).length, 12, 'total #contact links should stay 12');
+    assert.equal((html.match(/href="#contact"/g) ?? []).length, 13, 'total #contact links should stay 13');
 });
 
 test('hero proof facts name concrete experience instead of public-work placeholders', () => {
@@ -42,6 +42,24 @@ test('hero proof facts name concrete experience instead of public-work placehold
     assert.match(hero, /<span class="fact-value">Live platform<\/span>[\s\S]*?<span class="fact-label">Jitume Hub built &amp; running<\/span>/);
     assert.match(hero, /<span class="fact-value">Kenya-based<\/span>[\s\S]*?<span class="fact-label">Available for remote work<\/span>/);
     assert.doesNotMatch(hero, /Public project work/);
+});
+
+test('hero uses the approved Bright Architectural Glass composition', () => {
+    assert.match(hero, /class="hero-layout"/);
+    assert.match(hero, /class="hero-visual" aria-hidden="true"/);
+    assert.match(hero, /class="hero-orb"/);
+    assert.match(hero, /class="hero-system-card"/);
+    assert.match(hero, /Business systems/);
+    assert.match(hero, /Websites &amp; customer portals/);
+    assert.match(hero, /Custom business software/);
+    assert.match(hero, /IT support &amp; networks/);
+    assert.match(hero, /class="hero-float hero-float--websites"/);
+    assert.match(hero, /class="hero-float hero-float--software"/);
+    assert.match(hero, /class="hero-float hero-float--infra"/);
+    assert.match(hero, /Fast, clear, found on Google/);
+    assert.match(hero, /Built around your workflow/);
+    assert.match(hero, /150\+ computers supported/);
+    assert.doesNotMatch(hero, /hero-aurora|hero-signal-map|hero-dot-pattern|hero-horizon-glow|hero-gradient-layer/);
 });
 
 test('hero is no longer an interactive personal profile card', () => {
@@ -60,8 +78,16 @@ test('the portrait moves into About as a secondary, lazy-loaded image', () => {
     assert.match(css, /\.about-portrait\s*\{[^}]*object-fit:\s*cover/s);
 });
 
-test('hero layout is single-column and mobile facts stay compact in one row', () => {
-    assert.doesNotMatch(css, /grid-template-columns:\s*minmax\(0,\s*1\.25fr\)\s*minmax\(0,\s*0\.75fr\)/);
+test('hero layout is two-column on desktop and compact on mobile', () => {
+    assert.match(css, /\.hero\s*\{[^}]*--hero-canvas:\s*#f7f6f2/s);
+    assert.match(css, /\.hero-layout\s*\{[^}]*display:\s*grid/s);
+    assert.match(css, /\.hero-visual\s*\{[^}]*display:\s*none/s);
+    const tabletBlock = [...css.matchAll(/@media \(min-width: 768px\)\s*\{([\s\S]*?)\n\}/g)].find(match => /\.hero-visual/.test(match[1]));
+    assert.ok(tabletBlock, 'tablet hero visual breakpoint missing');
+    assert.match(tabletBlock[1], /\.hero-visual\s*\{[^}]*display:\s*(?:flex|block)/s);
+    const desktopBlock = [...css.matchAll(/@media \(min-width: 1024px\)\s*\{([\s\S]*?)\n\}/g)].find(match => /\.hero-layout/.test(match[1]));
+    assert.ok(desktopBlock, 'desktop hero layout breakpoint missing');
+    assert.match(desktopBlock[1], /\.hero-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1\.02fr\)\s*minmax\(0,\s*0\.98fr\)/s);
     assert.match(css, /\.hero-facts\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/s);
     assert.match(css, /\.hero-next-step\s*\{/);
 });

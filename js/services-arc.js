@@ -91,6 +91,9 @@
         };
         const radius = Math.max(settings.minRadius, settings.stageWidth * settings.radiusFactor);
         const limit = settings.stageWidth / 2 - settings.padding;
+        const maxOverlap = settings.count > 4
+            ? Math.max(settings.maxOverlap, settings.cardWidth * 0.34)
+            : settings.maxOverlap;
         const rotationFactors = [
             settings.rotationFactor,
             settings.rotationFactor * 0.75,
@@ -149,7 +152,7 @@
                 });
                 for (let index = 0; index < layout.length - 1; index++) {
                     const spacing = layout[index + 1].x - layout[index].x;
-                    if (spacing < settings.cardWidth - settings.maxOverlap - 0.01) return null;
+                    if (spacing < settings.cardWidth - maxOverlap - 0.01) return null;
                     if (spacing > settings.cardWidth - settings.minOverlap + 0.01) return null;
                 }
                 agg = mergeBounds(agg, boundsForFocus(layout, settings));

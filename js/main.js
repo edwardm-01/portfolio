@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const heading = card.querySelector('h3');
         return heading ? heading.textContent.trim() : card.id;
     });
-    let arcFocusIndex = 1;
+    let arcFocusIndex = Math.floor((arcCards.length - 1) / 2);
     let arcFrame = null;
     let arcLastLayout = null;
     let arcLastGeometry = null;
