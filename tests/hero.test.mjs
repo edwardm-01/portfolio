@@ -56,6 +56,9 @@ test('hero uses the approved Bright Architectural Glass composition', () => {
     assert.match(hero, /class="hero-float hero-float--websites"/);
     assert.match(hero, /class="hero-float hero-float--software"/);
     assert.match(hero, /class="hero-float hero-float--infra"/);
+    assert.equal((hero.match(/class="hero-float-icon"><svg/g) ?? []).length, 3, 'floating panels should use real icons, not placeholder glyphs');
+    assert.match(hero, /class="hero-system-status">Built to fit</);
+    assert.doesNotMatch(hero, /All systems live|class="hero-float-icon">(?:[A-Z]|&lt;)/);
     assert.match(hero, /Fast, clear, found on Google/);
     assert.match(hero, /Built around your workflow/);
     assert.match(hero, /150\+ computers supported/);

@@ -79,7 +79,8 @@ test('hero atmosphere styles define architectural grid, blooms, vignette and a g
 
 test('hero visual cards use layered glass, dark system card and dark-theme tokens', () => {
     assert.match(css, /\.hero-system-card\s*\{[^}]*backdrop-filter:\s*blur/s);
-    assert.match(css, /\.hero-system-card\s*\{[^}]*transform:\s*rotateY\(-17deg\)\s+rotateX\(6deg\)/s);
+    assert.match(css, /\.hero-system-card\s*\{[^}]*transform:\s*rotateY\(-12deg\)\s+rotateX\(4deg\)/s);
+    assert.match(css, /\.hero-title\s*\{[^}]*color:\s*var\(--text-secondary\)/s);
     assert.match(css, /\.hero-float\s*\{[^}]*background:\s*var\(--hero-panel-bg\)/s);
     assert.match(css, /--hero-panel-bg:[^;]*rgba\(255,\s*255,\s*255/s);
     assert.match(css, /\.hero-orb\s*\{[^}]*radial-gradient/s);
