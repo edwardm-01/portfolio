@@ -20,7 +20,7 @@ const hero = section('<section class="hero"');
 const about = section('<section class="section" id="about"');
 
 test('hero leads with the buyer, the outcome and service clarity', () => {
-    assert.match(hero, /class="hero-eyebrow"[\s\S]*?For Kenyan businesses &amp; institutions/);
+    assert.doesNotMatch(hero, /For Kenyan businesses &amp; institutions|hero-eyebrow/);
     assert.doesNotMatch(hero, /Open to projects/);
     assert.match(hero, /<h1 class="hero-name">Help customers find you\. Cut manual work\. <span class="hero-accent">Keep IT running\.<\/span><\/h1>/);
     assert.doesNotMatch(hero, /Turn Technology Into a Business Advantage/);

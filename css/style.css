@@ -524,27 +524,6 @@ section[id] {
     text-align: left;
 }
 
-.hero-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.3rem 0.75rem;
-    border-radius: 999px;
-    background: var(--primary-soft);
-    color: var(--primary);
-    font-weight: 600;
-    font-size: 0.8125rem;
-    margin-bottom: 1.125rem;
-}
-
-.pulse-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #10b981;
-    flex-shrink: 0;
-}
-
 .hero-name {
     font-size: clamp(2.125rem, 6vw, 3.5rem);
     font-weight: 800;
@@ -2663,25 +2642,6 @@ html.portrait-lightbox-open body {
     }
 }
 
-/* Availability pulse ring */
-.pulse-dot {
-    position: relative;
-}
-
-.pulse-dot::after {
-    content: '';
-    position: absolute;
-    inset: -3px;
-    border-radius: 50%;
-    border: 1.5px solid #10b981;
-    animation: pulse-ring 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
-}
-
-@keyframes pulse-ring {
-    0% { transform: scale(0.75); opacity: 0.8; }
-    75%, 100% { transform: scale(2); opacity: 0; }
-}
-
 /* Hero staggered CSS entrance (remains visible if JS is disabled) */
 @keyframes hero-rise {
     from {
@@ -2694,14 +2654,9 @@ html.portrait-lightbox-open body {
     }
 }
 
-.hero-eyebrow {
-    animation: hero-rise 0.5s var(--ease-out) backwards;
-    animation-delay: 20ms;
-}
-
 .hero-name {
     animation: hero-rise 0.55s var(--ease-out) backwards;
-    animation-delay: 80ms;
+    animation-delay: 20ms;
 }
 
 .hero-title {
@@ -3758,7 +3713,6 @@ html.portrait-lightbox-open body {
     .hero-float,
     .hero-visual,
     .hero-spotlight,
-    .pulse-dot::after,
     .portrait-lightbox[open],
     .portrait-lightbox[open]::backdrop,
     .portrait-lightbox[open] .portrait-lightbox-panel,
