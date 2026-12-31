@@ -111,6 +111,56 @@ test('browser: mobile hero keeps ambient layers, readable text and no spotlight 
     assert.equal(state.pointerX, '');
 });
 
+test('browser: switching to reduced motion live clears spotlight and stops hero, reveal and dialog animation', { skip: skipReason }, async () => {
+    await resetEmulation();
+    await browser.setViewport(1440, 900);
+    await browser.navigate(`${url}/`);
+    let state = await browser.evaluate(readAtmosphere);
+    const x = state.heroRect.left + state.heroRect.width * 0.35;
+    const y = state.heroRect.top + Math.min(state.heroRect.height * 0.45, state.heroRect.height - 40);
+    await browser.mouseMove(x, y);
+    await wait(450);
+    state = await browser.evaluate(readAtmosphere);
+    assert.equal(state.hasPointer, true, 'spotlight should be active before the preference changes');
+    assert.ok(state.spotlightOpacity > 0, 'spotlight should be visible before the preference changes');
+    assert.notEqual(state.auroraAnimation, 'none', 'aurora should animate before the preference changes');
+
+    await browser.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await wait(300);
+    state = await browser.evaluate(readAtmosphere);
+    assert.equal(state.hasPointer, false, 'live reduced motion should clear has-pointer');
+    assert.equal(state.pointerX, '');
+    assert.equal(state.pointerY, '');
+    assert.equal(state.spotlightOpacity, 0, 'live reduced motion should hide the spotlight');
+    assert.equal(state.auroraAnimation, 'none', 'live reduced motion should stop aurora drift');
+
+    const extra = await browser.evaluate(`(() => {
+        const target = document.querySelector('#work .section-header[data-reveal]');
+        const revealStyle = getComputedStyle(target);
+        const dialog = document.getElementById('portrait-lightbox');
+        const panel = dialog.querySelector('.portrait-lightbox-panel');
+        document.querySelector('[data-portrait-open]').click();
+        return {
+            revealOpacity: Number.parseFloat(revealStyle.opacity),
+            revealTransform: revealStyle.transform,
+            dialogOpen: dialog.open,
+            dialogAnimation: getComputedStyle(dialog).animationName,
+            backdropAnimation: getComputedStyle(dialog, '::backdrop').animationName,
+            panelAnimation: getComputedStyle(panel).animationName
+        };
+    })()`);
+    assert.equal(extra.dialogOpen, true, 'lightbox should still open with live reduced motion');
+    assert.ok(extra.revealOpacity > 0.99, `reveal should become visible, got ${extra.revealOpacity}`);
+    assert.equal(extra.revealTransform, 'none', 'reveal transform should be disabled');
+    assert.equal(extra.dialogAnimation, 'none', 'dialog animation should be disabled');
+    assert.equal(extra.backdropAnimation, 'none', 'dialog backdrop animation should be disabled');
+    assert.equal(extra.panelAnimation, 'none', 'dialog panel animation should be disabled');
+
+    await browser.evaluate(`document.querySelector('[data-portrait-close]').click()`);
+    await wait(200);
+    await resetEmulation();
+});
+
 test('browser: reduced motion stops ambient animation and pointer spotlight', { skip: skipReason }, async () => {
     await resetEmulation();
     await browser.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });

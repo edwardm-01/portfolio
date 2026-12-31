@@ -811,7 +811,7 @@ section[id] {
     display: block;
     width: 100%;
     height: auto;
-    max-height: min(74dvh, 640px);
+    max-height: min(74dvh, 640px, calc(92dvh - 8rem));
     object-fit: contain;
     border-radius: calc(var(--radius-lg) - 0.25rem);
     background: var(--bg-secondary);
