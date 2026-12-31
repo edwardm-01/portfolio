@@ -33,7 +33,7 @@ function challengesSection() {
 test('challenges keeps four cards, copy and all contact CTA destinations', () => {
     const section = challengesSection();
     assert.equal((section.match(/<article\b[^>]*class="business-problem"/g) ?? []).length, 4);
-    assert.equal((html.match(/href="#contact"/g) ?? []).length, 13, 'total #contact links should stay 13');
+    assert.equal((html.match(/href="#contact"/g) ?? []).length, 14, 'total #contact links should stay 14 including the mobile bottom navigation');
     assert.equal((section.match(/href="#contact"/g) ?? []).length, 4, 'challenges should keep four #contact links');
     for (const heading of headings) {
         assert.ok(section.includes(heading), `missing heading copy: ${heading}`);

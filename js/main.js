@@ -238,6 +238,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const navbar = document.querySelector('.navbar');
     const scrollProgress = document.querySelector('.scroll-progress');
     const navItems = [...document.querySelectorAll('.nav-links .nav-link')];
+    const bottomNavLinks = [...document.querySelectorAll('.mobile-bottom-nav .bottom-nav-link')];
 
     function normalizePath(path) {
         return path.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
@@ -269,9 +270,18 @@ document.addEventListener('DOMContentLoaded', function () {
     }).filter(Boolean);
 
     function setActiveNavLink(activeLink) {
+        const activeHref = activeLink ? activeLink.getAttribute('href') : null;
+        const activeValue = activeLink === currentPageLink ? 'page' : 'location';
         navItems.forEach(link => {
             if (link === activeLink) {
-                link.setAttribute('aria-current', link === currentPageLink ? 'page' : 'location');
+                link.setAttribute('aria-current', activeValue);
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        });
+        bottomNavLinks.forEach(link => {
+            if (activeHref && link.getAttribute('href') === activeHref) {
+                link.setAttribute('aria-current', activeValue);
             } else {
                 link.removeAttribute('aria-current');
             }

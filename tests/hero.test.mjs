@@ -33,7 +33,7 @@ test('hero CTAs give a clear next step and keep the #contact path intact', () =>
     assert.match(hero, /<a href="#work" class="btn btn-outline">[\s\S]*?See live projects[\s\S]*?<\/a>/);
     assert.doesNotMatch(hero, /Discuss Your Business Needs|Explore My Work/);
     assert.match(hero, /class="hero-next-step"[^>]*>Share the problem\. I(?:’|'|&rsquo;)ll reply with a practical next step\./);
-    assert.equal((html.match(/href="#contact"/g) ?? []).length, 13, 'total #contact links should stay 13');
+    assert.equal((html.match(/href="#contact"/g) ?? []).length, 14, 'total #contact links should stay 14 including the mobile bottom navigation');
 });
 
 test('hero proof facts name concrete experience instead of public-work placeholders', () => {
