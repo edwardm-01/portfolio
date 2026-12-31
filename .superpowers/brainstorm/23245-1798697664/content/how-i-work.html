@@ -1,0 +1,331 @@
+<style>
+  #frame-content { padding: 1.25rem 1.5rem 3.5rem; max-width: 1280px; margin: 0 auto; }
+  .board-intro { margin-bottom: 1rem; }
+  .board-intro .subtitle { margin-bottom: 0.35rem; }
+  .board-intro .hint { color: var(--text-secondary); font-size: 0.82rem; }
+  .auto-note { display: flex; gap: .6rem; align-items: flex-start; margin: 0 0 1.2rem; padding: .75rem .95rem; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border)); background: color-mix(in srgb, var(--accent) 7%, var(--bg-secondary)); font-size: .8rem; line-height: 1.5; color: var(--text-primary); }
+  .auto-note strong { color: var(--accent); }
+  .theme-switch { display: inline-flex; gap: .25rem; padding: .25rem; border-radius: 999px; background: var(--bg-tertiary); margin-bottom: 1rem; }
+  .theme-switch button { border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: .74rem; font-weight: 600; padding: .35rem .8rem; border-radius: 999px; cursor: pointer; }
+  .theme-switch button.is-on { background: var(--bg-secondary); color: var(--text-primary); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .hero-options { display: flex; flex-direction: column; gap: 1.4rem; }
+  .hero-option.option {
+    display: block; padding: 0; gap: 0; overflow: hidden; cursor: pointer;
+    border-radius: 18px; border: 2px solid var(--border);
+    background: var(--bg-secondary); container-type: inline-size;
+    transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+  }
+  .hero-option.option:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+  .hero-option.option.selected { border-color: var(--selected-border); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .hero-option-head { display: flex; align-items: center; gap: .85rem; padding: .85rem 1.1rem; background: var(--bg-secondary); border-bottom: 1px solid var(--border); }
+  .dir-badge { width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0; display: grid; place-items: center; font-weight: 700; font-size: .95rem; color: #fff; background: linear-gradient(135deg, #2563eb, #7c3aed); }
+  .hero-option-head h3 { font-size: .98rem; margin: 0; color: var(--text-primary); display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .hero-option-head p { font-size: .78rem; color: var(--text-secondary); margin: .1rem 0 0; line-height: 1.45; }
+  .rec { font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: .16rem .42rem; border-radius: 999px; background: rgba(16, 185, 129, .14); color: #059669; }
+
+  /* ---------- process mock shared theme variables ---------- */
+  .p-mock {
+    --p-bg: #f6f3ec; --p-bg2: #eef2f8; --p-text: #0b1220; --p-muted: #55627a;
+    --p-surface: rgba(255, 255, 255, .86); --p-line: rgba(15, 23, 42, .1);
+    --p-accent: #2563eb; --p-accent-2: #7c3aed; --p-floor: rgba(15, 23, 42, .22);
+    --p-badge-shadow: #1e40af; --p-inner-hi: #ffffff; --p-tag-bg: #ffffff; --p-tag-fg: #1d4ed8;
+    position: relative; overflow: hidden; width: 100%; padding: 3.4cqw 3.4cqw 4.2cqw;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.35;
+    color: var(--p-text); background:
+      radial-gradient(60% 80% at 12% 0%, rgba(37, 99, 235, .1), transparent 70%),
+      radial-gradient(50% 70% at 92% 100%, rgba(124, 58, 237, .09), transparent 70%),
+      linear-gradient(160deg, var(--p-bg), var(--p-bg2));
+  }
+  body[data-demo-theme="dark"] .p-mock {
+    --p-bg: #060b18; --p-bg2: #0b1328; --p-text: #f1f5ff; --p-muted: #94a3b8;
+    --p-surface: rgba(15, 24, 47, .82); --p-line: rgba(148, 163, 184, .18);
+    --p-accent: #60a5fa; --p-accent-2: #a78bfa; --p-floor: rgba(0, 0, 0, .6);
+    --p-badge-shadow: #1e3a8a; --p-inner-hi: rgba(255, 255, 255, .14); --p-tag-bg: rgba(255, 255, 255, .07); --p-tag-fg: #93c5fd;
+    background:
+      radial-gradient(60% 80% at 12% 0%, rgba(37, 99, 235, .26), transparent 70%),
+      radial-gradient(50% 70% at 92% 100%, rgba(124, 58, 237, .22), transparent 70%),
+      linear-gradient(160deg, var(--p-bg), var(--p-bg2));
+  }
+  .p-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(var(--p-line) 1px, transparent 1px), linear-gradient(90deg, var(--p-line) 1px, transparent 1px); background-size: 4.4cqw 4.4cqw; opacity: .5; -webkit-mask-image: radial-gradient(ellipse 85% 90% at 50% 40%, #000 20%, transparent 88%); mask-image: radial-gradient(ellipse 85% 90% at 50% 40%, #000 20%, transparent 88%); }
+  .p-head { position: relative; z-index: 2; text-align: center; max-width: 46em; margin: 0 auto 3.2cqw; }
+  .p-tag { display: inline-flex; align-items: center; gap: .45cqw; padding: .4cqw 1cqw; border-radius: 999px; font-size: clamp(8px, .86cqw, 12px); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--p-tag-fg); background: var(--p-tag-bg); border: 1px solid color-mix(in srgb, var(--p-accent) 26%, transparent); box-shadow: 0 .4cqw 1.2cqw rgba(15, 23, 42, .06); }
+  .p-tag::before { content: ''; width: .5cqw; height: .5cqw; min-width: 6px; min-height: 6px; border-radius: 50%; background: var(--p-accent); box-shadow: 0 0 0 .24cqw color-mix(in srgb, var(--p-accent) 18%, transparent); }
+  .p-head h2 { font-size: clamp(1.35rem, 3.2cqw, 2.7rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.06; margin: 1cqw 0 .7cqw; color: var(--p-text); }
+  .p-head p { font-size: clamp(.72rem, 1.02cqw, .98rem); color: var(--p-muted); max-width: 40em; margin: 0 auto; line-height: 1.6; }
+  .p-num { display: inline-grid; place-items: center; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .p-svg { width: 1.35cqw; height: 1.35cqw; min-width: 14px; min-height: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ============================================================
+     P1 — FLOATING GLASS CARDS (gradient border + extruded base)
+     ============================================================ */
+  .p1-stage { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5cqw; perspective: 1400px; padding: .4cqw .4cqw 1.4cqw; }
+  .p1-rail { position: absolute; left: 4%; right: 4%; top: 3.1cqw; height: 2px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--p-accent) 50%, transparent) 12%, color-mix(in srgb, var(--p-accent-2) 50%, transparent) 88%, transparent); opacity: .55; }
+  .p1-node { position: absolute; top: calc(3.1cqw - .3cqw); width: .9cqw; height: .9cqw; border-radius: 50%; background: var(--p-bg); border: 2px solid var(--p-accent); box-shadow: 0 0 0 .3cqw color-mix(in srgb, var(--p-accent) 16%, transparent); }
+  .p1-node:nth-of-type(1) { left: 12%; } .p1-node:nth-of-type(2) { left: 37%; } .p1-node:nth-of-type(3) { left: 62%; } .p1-node:nth-of-type(4) { left: 87%; }
+  .p1-card { position: relative; border-radius: 1.35cqw; padding: 1.5px; background: linear-gradient(155deg, #2563eb 0%, #60a5fa 26%, rgba(255,255,255,.95) 52%, #c4b5fd 78%, #7c3aed 100%); box-shadow: 0 2.6cqw 3.8cqw -1.6cqw var(--p-floor), 0 .55cqw 0 color-mix(in srgb, #1d4ed8 55%, transparent), 0 .8cqw 1.6cqw -0.3cqw rgba(37, 99, 235, .35); transform: rotateX(8deg) rotateY(0deg); transform-style: preserve-3d; transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease; }
+  .p1-card::before { content: ''; position: absolute; inset: .45cqw .35cqw -.85cqw .35cqw; border-radius: inherit; background: linear-gradient(155deg, #1d4ed8, #4f46e5 55%, #1e3a8a); transform: translateZ(-1.6cqw); z-index: -1; opacity: .8; filter: blur(.02cqw); }
+  .p1-card::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: -1.9cqw; height: 1.8cqw; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, var(--p-floor), transparent 70%); filter: blur(.5cqw); z-index: -2; }
+  .p1-inner { position: relative; display: flex; flex-direction: column; height: 100%; padding: 1.35cqw 1.25cqw 1.45cqw; border-radius: calc(1.35cqw - 1.5px); background: var(--p-surface); backdrop-filter: blur(12px); box-shadow: inset 0 1px 0 var(--p-inner-hi); }
+  .p1-top { display: flex; align-items: center; justify-content: space-between; gap: .6cqw; margin-bottom: 1.15cqw; }
+  .p1-badge { width: 3.05cqw; height: 3.05cqw; min-width: 26px; min-height: 26px; border-radius: .85cqw; font-size: clamp(10px, 1.08cqw, 14px); color: #fff; background: linear-gradient(145deg, #3b82f6, #4f46e5); box-shadow: 0 .55cqw 0 var(--p-badge-shadow), 0 .95cqw 1.7cqw rgba(37, 99, 235, .38), inset 0 1px 0 rgba(255, 255, 255, .45); }
+  .p1-ico { width: 2.5cqw; height: 2.5cqw; min-width: 22px; min-height: 22px; border-radius: 50%; display: grid; place-items: center; color: var(--p-accent); background: color-mix(in srgb, var(--p-accent) 11%, transparent); border: 1px solid color-mix(in srgb, var(--p-accent) 20%, transparent); }
+  .p1-card h3 { font-size: clamp(.9rem, 1.32cqw, 1.28rem); font-weight: 750; letter-spacing: -.02em; color: var(--p-text); margin: 0 0 .45cqw; }
+  .p1-card p { font-size: clamp(.64rem, .86cqw, .84rem); color: var(--p-muted); line-height: 1.6; margin: 0; }
+  .p1-ghost { position: absolute; right: 1.1cqw; bottom: .7cqw; font-size: clamp(1.6rem, 3.6cqw, 3.4rem); font-weight: 800; letter-spacing: -.05em; line-height: 1; color: color-mix(in srgb, var(--p-accent) 12%, transparent); pointer-events: none; }
+  @media (hover: hover) {
+    .p1-card:hover { transform: translateY(-.9cqw) rotateX(0deg) scale(1.02); box-shadow: 0 3.2cqw 4.4cqw -1.6cqw var(--p-floor), 0 .65cqw 0 color-mix(in srgb, #1d4ed8 65%, transparent), 0 1cqw 2.6cqw rgba(37, 99, 235, .45); }
+    .p1-card:hover .p1-badge { background: linear-gradient(145deg, #2563eb, #7c3aed); }
+  }
+
+  /* ============================================================
+     P2 — BEVELED STEP BLOCKS (staircase + extruded edges)
+     ============================================================ */
+  .p2-stage { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25cqw; align-items: start; perspective: 1500px; padding-bottom: .8cqw; }
+  .p2-rail { position: absolute; left: 0; right: 0; bottom: 1.2cqw; height: 6.2cqw; width: 100%; pointer-events: none; opacity: .8; }
+  .p2-card { position: relative; border-radius: 1.05cqw; padding: 1.8px; border: 0; background: linear-gradient(145deg, #1d4ed8 0%, #60a5fa 34%, #e0e7ff 62%, #8b5cf6 100%); transform-style: preserve-3d; transform: rotateX(7deg) rotateY(-6deg); transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease; box-shadow: .5cqw .5cqw 0 #1e40af, .78cqw .78cqw 0 #172f7a, 0 2.2cqw 3.4cqw -1.1cqw var(--p-floor); }
+  .p2-card:nth-child(1) { margin-top: 4.2cqw; }
+  .p2-card:nth-child(2) { margin-top: 2.8cqw; }
+  .p2-card:nth-child(3) { margin-top: 1.4cqw; }
+  .p2-card:nth-child(4) { margin-top: 0; }
+  .p2-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; transform: translateZ(-.9cqw); background: linear-gradient(145deg, #1e3a8a, #312e81); }
+  .p2-inner { position: relative; display: flex; flex-direction: column; height: 100%; padding: 1.3cqw 1.2cqw 1.4cqw; border-radius: .8cqw; background: var(--p-surface); backdrop-filter: blur(12px); box-shadow: inset 0 1px 0 var(--p-inner-hi), inset 0 0 0 1px color-mix(in srgb, #ffffff 35%, transparent); }
+  .p2-tab { position: absolute; top: -1.25cqw; left: 1.15cqw; display: inline-flex; align-items: center; gap: .5cqw; padding: .42cqw .85cqw; border-radius: .6cqw; background: linear-gradient(145deg, #2563eb, #4f46e5); color: #fff; font-size: clamp(9px, 1.02cqw, 13px); font-weight: 800; letter-spacing: .02em; box-shadow: 0 .42cqw 0 var(--p-badge-shadow), 0 .7cqw 1.4cqw rgba(37, 99, 235, .35), inset 0 1px 0 rgba(255, 255, 255, .4); }
+  .p2-tab .p-svg { width: 1.1cqw; height: 1.1cqw; min-width: 12px; min-height: 12px; }
+  .p2-inner h3 { font-size: clamp(.9rem, 1.3cqw, 1.26rem); font-weight: 750; letter-spacing: -.02em; color: var(--p-text); margin: .75cqw 0 .45cqw; }
+  .p2-inner p { font-size: clamp(.64rem, .84cqw, .83rem); color: var(--p-muted); line-height: 1.6; margin: 0; }
+  .p2-big { display: block; font-size: clamp(1.4rem, 3cqw, 2.8rem); font-weight: 800; letter-spacing: -.05em; line-height: 1; color: color-mix(in srgb, var(--p-accent) 20%, transparent); margin-top: auto; padding-top: 1cqw; }
+  @media (hover: hover) {
+    .p2-card:hover { transform: translateY(-.75cqw) rotateX(0deg) rotateY(0deg); box-shadow: .5cqw .5cqw 0 #1e40af, .85cqw .85cqw 0 #172f7a, 0 3cqw 4.4cqw -1.2cqw var(--p-floor), 0 0 2.4cqw rgba(59, 130, 246, .35); }
+  }
+
+  /* ============================================================
+     P3 — PERSPECTIVE SLABS (2x2 bento, floating layered panels)
+     ============================================================ */
+  .p3-stage { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.9cqw 2.2cqw; perspective: 1500px; padding: .6cqw 1.4cqw 1cqw; }
+  .p3-card { position: relative; border-radius: 1.4cqw; padding: 1.8px; background: linear-gradient(140deg, #2563eb 0%, #7dd3fc 27%, #ffffff 50%, #c4b5fd 74%, #7c3aed 100%); transform-style: preserve-3d; transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease; box-shadow: 0 2.6cqw 4.2cqw -1.4cqw var(--p-floor), 0 .7cqw 0 color-mix(in srgb, #1d4ed8 60%, transparent), 0 1cqw 2.4cqw -0.4cqw rgba(37, 99, 235, .3); }
+  .p3-card:nth-child(1) { transform: rotateY(9deg) rotateX(4deg); }
+  .p3-card:nth-child(2) { transform: rotateY(-9deg) rotateX(4deg); }
+  .p3-card:nth-child(3) { transform: rotateY(9deg) rotateX(4deg); }
+  .p3-card:nth-child(4) { transform: rotateY(-9deg) rotateX(4deg); }
+  .p3-card::before { content: ''; position: absolute; inset: .5cqw .4cqw -1.05cqw .4cqw; border-radius: inherit; background: linear-gradient(140deg, #1d4ed8, #4338ca 55%, #1e3a8a); transform: translateZ(-2cqw); z-index: -1; opacity: .85; }
+  .p3-card::after { content: ''; position: absolute; left: 7%; right: 7%; bottom: -2.1cqw; height: 2.2cqw; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, var(--p-floor), transparent 70%); filter: blur(.65cqw); z-index: -2; }
+  .p3-inner { position: relative; display: grid; grid-template-columns: 3.4cqw minmax(0, 1fr); gap: 1.25cqw; align-items: start; padding: 1.5cqw 1.5cqw 1.55cqw 1.45cqw; border-radius: calc(1.4cqw - 1.8px); background: var(--p-surface); backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 var(--p-inner-hi); overflow: hidden; }
+  .p3-side { display: flex; flex-direction: column; align-items: center; gap: .8cqw; }
+  .p3-badge { width: 3.2cqw; height: 3.2cqw; min-width: 28px; min-height: 28px; border-radius: .95cqw; font-size: clamp(10px, 1.1cqw, 14px); color: #fff; background: linear-gradient(145deg, #3b82f6, #4f46e5); box-shadow: 0 .55cqw 0 var(--p-badge-shadow), 0 .95cqw 1.8cqw rgba(37, 99, 235, .36), inset 0 1px 0 rgba(255, 255, 255, .45); }
+  .p3-ico { width: 2.6cqw; height: 2.6cqw; min-width: 22px; min-height: 22px; border-radius: 50%; display: grid; place-items: center; color: var(--p-accent); background: color-mix(in srgb, var(--p-accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--p-accent) 20%, transparent); }
+  .p3-card h3 { font-size: clamp(.95rem, 1.42cqw, 1.4rem); font-weight: 750; letter-spacing: -.025em; color: var(--p-text); margin: .1cqw 0 .5cqw; }
+  .p3-card p { font-size: clamp(.68rem, .9cqw, .9rem); color: var(--p-muted); line-height: 1.6; margin: 0; max-width: 33em; }
+  .p3-ghost { position: absolute; right: 1cqw; top: .5cqw; font-size: clamp(2rem, 4.2cqw, 4rem); font-weight: 800; letter-spacing: -.06em; line-height: 1; color: color-mix(in srgb, var(--p-accent) 9%, transparent); pointer-events: none; }
+  @media (hover: hover) {
+    .p3-card:hover { transform: rotateY(0deg) rotateX(0deg) translateY(-.7cqw) scale(1.015); box-shadow: 0 3.4cqw 5cqw -1.4cqw var(--p-floor), 0 .8cqw 0 color-mix(in srgb, #1d4ed8 70%, transparent), 0 1cqw 3cqw rgba(37, 99, 235, .45); }
+  }
+
+  @media (max-width: 760px) {
+    #frame-content { padding-inline: 1rem; }
+    .p-mock { padding: 7cqw 5cqw 8cqw; }
+    .p1-stage, .p2-stage { grid-template-columns: 1fr 1fr; gap: 3.4cqw; }
+    .p1-rail, .p1-node, .p2-rail { display: none; }
+    .p2-card:nth-child(n) { margin-top: 0; }
+    .p3-stage { grid-template-columns: 1fr; }
+    .p3-card:nth-child(n) { transform: none; }
+    .p-head h2 { font-size: 7.5cqw; }
+    .p1-badge, .p2-tab, .p3-badge { }
+    .p1-ico, .p3-ico { display: none; }
+  }
+</style>
+
+<div class="board-intro">
+  <h2>How I Work — pick the 3D treatment</h2>
+  <p class="subtitle">You chose <strong>C — Bright Architectural Glass</strong> for the hero. Now choose how the “How I Work” section should feel: thick popping borders, real depth, and 3D lift. Toggle light/dark to preview both themes.</p>
+  <p class="hint">All three keep your existing copy (Understand · Plan · Build · Improve), stay readable without JavaScript, and respect reduced-motion.</p>
+</div>
+
+<div class="auto-note">
+  <span aria-hidden="true">＋</span>
+  <div><strong>Automation service noted.</strong> I’ll add a dedicated <strong>“Business Process Automation”</strong> service card to the Services fan arc and include “automation” in the hero service line. If you’d rather keep automation inside Custom Business Software instead of a fifth card, tell me in chat.</div>
+</div>
+
+<div class="theme-switch" role="group" aria-label="Preview theme">
+  <button type="button" class="is-on" data-demo-theme-btn="light">Light preview</button>
+  <button type="button" data-demo-theme-btn="dark">Dark preview</button>
+</div>
+
+<div class="hero-options">
+
+  <!-- P1 -->
+  <div class="hero-option option" data-choice="p1" onclick="toggleSelect(this)">
+    <div class="hero-option-head">
+      <div class="dir-badge">P1</div>
+      <div>
+        <h3>Floating Glass Cards <span class="rec">Recommended · closest to C</span></h3>
+        <p>Four glass cards floating in perspective over a glowing rail. Each card has a vivid cobalt-to-violet gradient border, an extruded 3D base and a tactile raised number key. Clean, premium and directly in the new hero’s architectural-glass language.</p>
+      </div>
+    </div>
+    <div class="p-mock p-mock--p1">
+      <div class="p-grid"></div>
+      <div class="p-head">
+        <span class="p-tag">How I Work</span>
+        <h2>A clear path from challenge to solution</h2>
+        <p>We agree on the problem and next steps before work begins, then keep progress and handover clear.</p>
+      </div>
+      <div class="p1-stage">
+        <div class="p1-rail"></div><span class="p1-node"></span><span class="p1-node"></span><span class="p1-node"></span><span class="p1-node"></span>
+        <article class="p1-card">
+          <div class="p1-inner">
+            <div class="p1-top"><span class="p-num p1-badge">01</span><span class="p1-ico"><svg class="p-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span></div>
+            <h3>Understand</h3>
+            <p>Discuss what is happening, who it affects, and what needs to improve.</p>
+            <span class="p1-ghost" aria-hidden="true">01</span>
+          </div>
+        </article>
+        <article class="p1-card">
+          <div class="p1-inner">
+            <div class="p1-top"><span class="p-num p1-badge">02</span><span class="p1-ico"><svg class="p-svg" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/><circle cx="19" cy="18" r="1.6" fill="currentColor" stroke="none"/></svg></span></div>
+            <h3>Plan</h3>
+            <p>Agree on a realistic scope, approach, timing, and the people or systems involved.</p>
+            <span class="p1-ghost" aria-hidden="true">02</span>
+          </div>
+        </article>
+        <article class="p1-card">
+          <div class="p1-inner">
+            <div class="p1-top"><span class="p-num p1-badge">03</span><span class="p1-ico"><svg class="p-svg" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg></span></div>
+            <h3>Build</h3>
+            <p>Deliver the agreed solution and check that it works in the intended environment.</p>
+            <span class="p1-ghost" aria-hidden="true">03</span>
+          </div>
+        </article>
+        <article class="p1-card">
+          <div class="p1-inner">
+            <div class="p1-top"><span class="p-num p1-badge">04</span><span class="p1-ico"><svg class="p-svg" viewBox="0 0 24 24"><path d="M4 17l6-6 4 4 6-8"/><path d="M15 7h5v5"/></svg></span></div>
+            <h3>Improve</h3>
+            <p>Review the result, document what matters, and identify sensible next steps.</p>
+            <span class="p1-ghost" aria-hidden="true">04</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- P2 -->
+  <div class="hero-option option" data-choice="p2" onclick="toggleSelect(this)">
+    <div class="hero-option-head">
+      <div class="dir-badge">P2</div>
+      <div>
+        <h3>Beveled Step Blocks <span class="rec">Boldest 3D</span></h3>
+        <p>Four block-like cards climbing a rising staircase, each with thick extruded coloured edges (visible side depth), a raised number tab and a bold ghost numeral. The most physical, “pops off the page” option.</p>
+      </div>
+    </div>
+    <div class="p-mock p-mock--p2">
+      <div class="p-grid"></div>
+      <div class="p-head">
+        <span class="p-tag">How I Work</span>
+        <h2>A clear path from challenge to solution</h2>
+        <p>We agree on the problem and next steps before work begins, then keep progress and handover clear.</p>
+      </div>
+      <div class="p2-stage">
+        <svg class="p2-rail" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 90 H250 V72 H500 V52 H750 V30 H980" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/></svg>
+        <article class="p2-card">
+          <div class="p2-inner">
+            <span class="p2-tab"><svg class="p-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg> 01</span>
+            <h3>Understand</h3>
+            <p>Discuss what is happening, who it affects, and what needs to improve.</p>
+            <span class="p2-big" aria-hidden="true">01</span>
+          </div>
+        </article>
+        <article class="p2-card">
+          <div class="p2-inner">
+            <span class="p2-tab"><svg class="p-svg" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg> 02</span>
+            <h3>Plan</h3>
+            <p>Agree on a realistic scope, approach, timing, and the people or systems involved.</p>
+            <span class="p2-big" aria-hidden="true">02</span>
+          </div>
+        </article>
+        <article class="p2-card">
+          <div class="p2-inner">
+            <span class="p2-tab"><svg class="p-svg" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg> 03</span>
+            <h3>Build</h3>
+            <p>Deliver the agreed solution and check that it works in the intended environment.</p>
+            <span class="p2-big" aria-hidden="true">03</span>
+          </div>
+        </article>
+        <article class="p2-card">
+          <div class="p2-inner">
+            <span class="p2-tab"><svg class="p-svg" viewBox="0 0 24 24"><path d="M4 17l6-6 4 4 6-8"/><path d="M15 7h5v5"/></svg> 04</span>
+            <h3>Improve</h3>
+            <p>Review the result, document what matters, and identify sensible next steps.</p>
+            <span class="p2-big" aria-hidden="true">04</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- P3 -->
+  <div class="hero-option option" data-choice="p3" onclick="toggleSelect(this)">
+    <div class="hero-option-head">
+      <div class="dir-badge">P3</div>
+      <div>
+        <h3>Perspective Slabs <span class="rec">Spacious 2×2</span></h3>
+        <p>Four wide layered slabs in a 2×2 grid, angled toward the centre like architectural panels, with thick gradient borders, an extruded back plate and generous room for each step’s description. Great on mobile too.</p>
+      </div>
+    </div>
+    <div class="p-mock p-mock--p3">
+      <div class="p-grid"></div>
+      <div class="p-head">
+        <span class="p-tag">How I Work</span>
+        <h2>A clear path from challenge to solution</h2>
+        <p>We agree on the problem and next steps before work begins, then keep progress and handover clear.</p>
+      </div>
+      <div class="p3-stage">
+        <article class="p3-card">
+          <div class="p3-inner">
+            <div class="p3-side"><span class="p-num p3-badge">01</span><span class="p3-ico"><svg class="p-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span></div>
+            <div><h3>Understand</h3><p>Discuss what is happening, who it affects, and what needs to improve.</p></div>
+            <span class="p3-ghost" aria-hidden="true">01</span>
+          </div>
+        </article>
+        <article class="p3-card">
+          <div class="p3-inner">
+            <div class="p3-side"><span class="p-num p3-badge">02</span><span class="p3-ico"><svg class="p-svg" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg></span></div>
+            <div><h3>Plan</h3><p>Agree on a realistic scope, approach, timing, and the people or systems involved.</p></div>
+            <span class="p3-ghost" aria-hidden="true">02</span>
+          </div>
+        </article>
+        <article class="p3-card">
+          <div class="p3-inner">
+            <div class="p3-side"><span class="p-num p3-badge">03</span><span class="p3-ico"><svg class="p-svg" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg></span></div>
+            <div><h3>Build</h3><p>Deliver the agreed solution and check that it works in the intended environment.</p></div>
+            <span class="p3-ghost" aria-hidden="true">03</span>
+          </div>
+        </article>
+        <article class="p3-card">
+          <div class="p3-inner">
+            <div class="p3-side"><span class="p-num p3-badge">04</span><span class="p3-ico"><svg class="p-svg" viewBox="0 0 24 24"><path d="M4 17l6-6 4 4 6-8"/><path d="M15 7h5v5"/></svg></span></div>
+            <div><h3>Improve</h3><p>Review the result, document what matters, and identify sensible next steps.</p></div>
+            <span class="p3-ghost" aria-hidden="true">04</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="section" style="margin-top: 1.6rem; margin-bottom: 0;">
+  <p class="hint">Click your favourite. You can also mix: “P1 cards with P2’s block edges”, or ask for stronger borders, more/less tilt, or both themes. The nav label “Our Work” becomes “Work” everywhere, and automation is included.</p>
+</div>
+
+<script>
+  (function () {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-demo-theme-btn]'));
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.body.setAttribute('data-demo-theme', btn.getAttribute('data-demo-theme-btn'));
+        buttons.forEach(function (b) { b.classList.toggle('is-on', b === btn); });
+        if (typeof sendEvent === 'function') {
+          sendEvent({ type: 'click', text: 'demo-theme:' + btn.getAttribute('data-demo-theme-btn'), choice: 'theme-' + btn.getAttribute('data-demo-theme-btn'), id: null });
+        }
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,503 @@
+<style>
+  #frame-content { padding: 1.25rem 1.5rem 3.5rem; max-width: 1280px; margin: 0 auto; }
+  .board-intro { margin-bottom: 1.25rem; }
+  .board-intro .subtitle { margin-bottom: 0.35rem; }
+  .board-intro .hint { color: var(--text-secondary); font-size: 0.82rem; }
+  .hero-options { display: flex; flex-direction: column; gap: 1.4rem; }
+  .hero-option.option {
+    display: block; padding: 0; gap: 0; overflow: hidden; cursor: pointer;
+    border-radius: 18px; border: 2px solid var(--border);
+    background: var(--bg-secondary); container-type: inline-size;
+    transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+  }
+  .hero-option.option:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+  .hero-option.option.selected { border-color: var(--selected-border); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .hero-option-head { display: flex; align-items: center; gap: .85rem; padding: .85rem 1.1rem; background: var(--bg-secondary); border-bottom: 1px solid var(--border); }
+  .dir-badge { width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0; display: grid; place-items: center; font-weight: 700; font-size: .95rem; color: #fff; background: linear-gradient(135deg, #2563eb, #7c3aed); }
+  .hero-option-head h3 { font-size: .98rem; margin: 0; color: var(--text-primary); display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .hero-option-head p { font-size: .78rem; color: var(--text-secondary); margin: .1rem 0 0; line-height: 1.45; }
+
+  /* ---------- shared mockup atoms ---------- */
+  .mock { position: relative; overflow: hidden; width: 100%; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.35; color: #0f172a; }
+  .mk-nav { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1cqw; padding: 1.15cqw 3.2cqw; font-size: clamp(9px, 1.08cqw, 14px); }
+  .mk-logo { display: flex; align-items: center; gap: .5cqw; font-weight: 800; letter-spacing: -.02em; font-size: clamp(11px, 1.3cqw, 17px); white-space: nowrap; }
+  .mk-logo-mark { display: inline-grid; place-items: center; width: 2.2cqw; height: 2.2cqw; min-width: 20px; min-height: 20px; border-radius: .55cqw; font-size: .85cqw; font-weight: 800; }
+  .mk-links { display: flex; align-items: center; gap: 2cqw; white-space: nowrap; }
+  .mk-links span { opacity: .72; }
+  .mk-links .on { opacity: 1; font-weight: 700; }
+  .mk-actions { display: flex; gap: .55cqw; }
+  .mk-circle { width: 2.3cqw; height: 2.3cqw; min-width: 21px; min-height: 21px; border-radius: 50%; display: grid; place-items: center; font-size: .9cqw; }
+  .mk-eyebrow { display: inline-flex; align-items: center; gap: .5cqw; padding: .42cqw 1cqw; border-radius: 999px; font-size: clamp(8px, .9cqw, 12px); font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+  .mk-eyebrow i { width: .55cqw; height: .55cqw; min-width: 6px; min-height: 6px; border-radius: 50%; background: #2563eb; display: inline-block; box-shadow: 0 0 0 .25cqw rgba(37, 99, 235, .16); }
+  .mk-h1 { font-weight: 800; letter-spacing: -.035em; line-height: 1.04; margin: 1.2cqw 0 .9cqw; }
+  .mk-sub { font-weight: 600; margin-bottom: .8cqw; }
+  .mk-desc { margin-bottom: 1.35cqw; }
+  .mk-ctas { display: flex; align-items: center; gap: .75cqw; flex-wrap: wrap; }
+  .mk-btn { display: inline-flex; align-items: center; gap: .5cqw; padding: .85cqw 1.5cqw; border-radius: .65cqw; font-weight: 600; white-space: nowrap; font-size: clamp(9px, 1.02cqw, 13px); }
+  .mk-facts { display: flex; gap: 2.2cqw; }
+  .mk-fact strong { display: block; font-size: clamp(10px, 1.25cqw, 16px); font-weight: 800; letter-spacing: -.02em; }
+  .mk-fact span { display: block; font-size: clamp(7.5px, .82cqw, 11px); opacity: .68; }
+
+  /* ============================================================
+     C1 — IVORY ATELIER (editorial arch + glass chips)
+     ============================================================ */
+  .mod-c1 { background: #f5f1e8; }
+  .c1-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .c1-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(15, 23, 42, .055) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 23, 42, .055) 1px, transparent 1px); background-size: 4cqw 4cqw; -webkit-mask-image: radial-gradient(ellipse 62% 90% at 78% 42%, #000 8%, transparent 72%); mask-image: radial-gradient(ellipse 62% 90% at 78% 42%, #000 8%, transparent 72%); }
+  .c1-bloom { position: absolute; border-radius: 50%; filter: blur(56px); }
+  .c1-bloom.one { width: 44%; aspect-ratio: 1; right: 4%; top: -22%; background: radial-gradient(circle, rgba(37, 99, 235, .3), rgba(37, 99, 235, 0) 68%); }
+  .c1-bloom.two { width: 36%; aspect-ratio: 1; left: -10%; bottom: -34%; background: radial-gradient(circle, rgba(214, 158, 46, .24), rgba(214, 158, 46, 0) 68%); }
+  .c1-rule { position: absolute; left: 3.2cqw; right: 3.2cqw; bottom: 0; height: 1px; background: rgba(15, 23, 42, .1); }
+  .mk-nav-c1 { background: rgba(250, 247, 240, .72); border-bottom: 1px solid rgba(15, 23, 42, .08); backdrop-filter: blur(10px); }
+  .mk-nav-c1 .mk-logo { color: #0f172a; }
+  .mk-nav-c1 .mk-logo-mark { background: #0f172a; color: #fff; }
+  .mk-nav-c1 .mk-links { color: #334155; }
+  .mk-nav-c1 .mk-links .on { color: #0f172a; border-bottom: 1.5px solid #1d4ed8; padding-bottom: .25cqw; }
+  .mk-nav-c1 .mk-circle { border: 1px solid rgba(15, 23, 42, .14); background: rgba(255, 255, 255, .75); color: #334155; }
+  .c1-body { position: relative; z-index: 3; display: grid; grid-template-columns: 1.04fr .96fr; align-items: center; gap: 2.4cqw; padding: 3.6cqw 3.6cqw 3.9cqw; }
+  .c1-copy .mk-eyebrow { background: #fff; color: #1d4ed8; border: 1px solid rgba(29, 78, 216, .18); box-shadow: 0 .4cqw 1.2cqw rgba(15, 23, 42, .05); margin-bottom: 1.1cqw; }
+  .c1-copy .mk-h1 { font-size: clamp(1.55rem, 4.35cqw, 3.65rem); color: #0f172a; margin: .1cqw 0 .95cqw; }
+  .c1-copy .mk-h1 .accent { color: #1d4ed8; position: relative; white-space: nowrap; }
+  .c1-copy .mk-h1 .accent::after { content: ''; position: absolute; left: 0; right: 0; bottom: .06em; height: .1em; border-radius: 999px; background: linear-gradient(90deg, rgba(29, 78, 216, .3), rgba(214, 158, 46, .5)); }
+  .c1-copy .mk-sub { font-size: clamp(.78rem, 1.28cqw, 1.16rem); color: #1d4ed8; }
+  .c1-copy .mk-desc { font-size: clamp(.68rem, .97cqw, .92rem); color: #475569; max-width: 36em; line-height: 1.65; }
+  .c1-copy .mk-btn-primary { background: #0f172a; color: #fff; box-shadow: 0 1cqw 2.2cqw rgba(15, 23, 42, .22), inset 0 1px 0 rgba(255, 255, 255, .14); }
+  .c1-copy .mk-btn-ghost { background: #fff; color: #0f172a; border: 1px solid rgba(15, 23, 42, .16); box-shadow: 0 .4cqw 1.2cqw rgba(15, 23, 42, .06); }
+  .c1-copy .mk-facts { margin-top: 1.7cqw; padding-top: 1.3cqw; border-top: 1px solid rgba(15, 23, 42, .1); }
+  .c1-copy .mk-fact strong { color: #0b1220; }
+  .c1-copy .mk-fact span { color: #64748b; opacity: 1; }
+  .c1-rail { position: absolute; left: 1.3cqw; top: 50%; transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl; font-size: clamp(7px, .78cqw, 10px); letter-spacing: .28em; text-transform: uppercase; color: rgba(15, 23, 42, .38); font-weight: 700; }
+  .c1-visual { position: relative; perspective: 1200px; min-height: 26.5cqw; display: flex; align-items: center; justify-content: center; }
+  .c1-halo { position: absolute; width: 88%; aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(15, 23, 42, .07); box-shadow: 0 0 0 2.6cqw rgba(15, 23, 42, .025), 0 0 0 5.4cqw rgba(15, 23, 42, .014); }
+  .c1-arch { position: relative; width: 62%; aspect-ratio: .74; border-radius: 999px 999px 1.2cqw 1.2cqw; background: linear-gradient(170deg, #1b2540 0%, #0b1226 55%, #0a1020 100%); border: 1px solid rgba(15, 23, 42, .5); box-shadow: 0 3cqw 6.4cqw rgba(15, 23, 42, .34), 0 0 0 .7cqw rgba(255, 255, 255, .55), inset 0 1px 0 rgba(255, 255, 255, .18); transform: rotateY(-10deg) rotateX(3deg) rotateZ(.6deg); overflow: hidden; }
+  .c1-arch::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 18%, rgba(96, 165, 250, .5), rgba(37, 99, 235, .12) 44%, transparent 68%); }
+  .c1-arch-inner { position: absolute; inset: 11% 10% 9%; border-radius: 999px 999px .7cqw .7cqw; overflow: hidden; border: 1px solid rgba(148, 163, 184, .35); background: #0d152c; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); }
+  .c1-arch-inner img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; display: block; }
+  .c1-arch-inner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(13, 21, 44, .55) 0%, transparent 36%, transparent 74%, rgba(10, 16, 32, .55) 100%); pointer-events: none; }
+  .c1-arch-tag { position: absolute; top: 23%; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: .45cqw; padding: .34cqw .8cqw; border-radius: 999px; background: rgba(15, 23, 42, .62); border: 1px solid rgba(148, 163, 184, .3); backdrop-filter: blur(8px); color: #dbeafe; font-size: clamp(7px, .78cqw, 10px); white-space: nowrap; font-weight: 600; }
+  .c1-arch-tag::before { content: ''; width: .5cqw; height: .5cqw; min-width: 6px; min-height: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 .24cqw rgba(52, 211, 153, .22); }
+  .c1-chip { position: absolute; display: flex; align-items: center; gap: .65cqw; padding: .72cqw 1cqw; border-radius: .9cqw; background: rgba(255, 255, 255, .86); border: 1px solid rgba(255, 255, 255, .95); box-shadow: 0 1.2cqw 2.8cqw rgba(15, 23, 42, .16), 0 .3cqw .8cqw rgba(15, 23, 42, .06), inset 0 1px 0 #fff; backdrop-filter: blur(12px); color: #0f172a; font-size: clamp(8px, .86cqw, 12px); white-space: nowrap; }
+  .c1-chip .ico { width: 2.3cqw; height: 2.3cqw; min-width: 22px; min-height: 22px; border-radius: .65cqw; display: grid; place-items: center; background: linear-gradient(135deg, #1d4ed8, #0f172a); color: #fff; font-size: clamp(8px, .92cqw, 12px); font-weight: 700; flex-shrink: 0; }
+  .c1-chip strong { display: block; font-size: clamp(9px, 1.04cqw, 13px); letter-spacing: -.01em; }
+  .c1-chip small { display: block; font-size: clamp(7px, .74cqw, 10px); color: #64748b; }
+  .c1-chip-1 { top: 6%; left: -4%; transform: rotate(-2deg); }
+  .c1-chip-2 { right: -8%; top: 40%; transform: rotate(1.5deg); }
+  .c1-chip-3 { left: 2%; bottom: 5%; transform: rotate(-1deg); }
+  .c1-chip .gold { background: linear-gradient(135deg, #d69e2e, #b7791f); }
+
+  /* ============================================================
+     C2 — FROSTED DAYLIGHT (airy luminous slab)
+     ============================================================ */
+  .mod-c2 { background: linear-gradient(160deg, #eef5ff 0%, #fbfdff 48%, #eef2ff 100%); }
+  .c2-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .c2-bloom { position: absolute; border-radius: 50%; filter: blur(52px); }
+  .c2-bloom.one { width: 52%; aspect-ratio: 1; right: 0%; top: -30%; background: radial-gradient(circle, rgba(59, 130, 246, .36), rgba(59, 130, 246, 0) 68%); }
+  .c2-bloom.two { width: 40%; aspect-ratio: 1; left: -10%; bottom: -34%; background: radial-gradient(circle, rgba(20, 184, 166, .24), rgba(20, 184, 166, 0) 68%); }
+  .c2-bloom.three { width: 30%; aspect-ratio: 1; right: 26%; bottom: -24%; background: radial-gradient(circle, rgba(139, 92, 246, .24), rgba(139, 92, 246, 0) 68%); }
+  .c2-lines { position: absolute; inset: 0; background-image: radial-gradient(rgba(37, 99, 235, .16) 1px, transparent 1px); background-size: 2.4cqw 2.4cqw; -webkit-mask-image: radial-gradient(ellipse 55% 70% at 74% 46%, #000 4%, transparent 70%); mask-image: radial-gradient(ellipse 55% 70% at 74% 46%, #000 4%, transparent 70%); }
+  .mk-nav-c2 { background: rgba(255, 255, 255, .55); border-bottom: 1px solid rgba(37, 99, 235, .1); backdrop-filter: blur(12px); }
+  .mk-nav-c2 .mk-logo { color: #0b1b3a; }
+  .mk-nav-c2 .mk-logo-mark { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; box-shadow: 0 .5cqw 1.2cqw rgba(37, 99, 235, .3); }
+  .mk-nav-c2 .mk-links { color: #334155; }
+  .mk-nav-c2 .mk-links .on { color: #1d4ed8; border-bottom: 1.5px solid #2563eb; padding-bottom: .25cqw; }
+  .mk-nav-c2 .mk-circle { border: 1px solid rgba(37, 99, 235, .16); background: rgba(255, 255, 255, .8); color: #334155; }
+  .c2-body { position: relative; z-index: 3; display: grid; grid-template-columns: 1.04fr .96fr; align-items: center; gap: 2.2cqw; padding: 3.7cqw 3.6cqw 3.9cqw; }
+  .c2-copy .mk-eyebrow { background: rgba(37, 99, 235, .08); color: #1d4ed8; border: 1px solid rgba(37, 99, 235, .16); margin-bottom: 1.1cqw; }
+  .c2-copy .mk-h1 { font-size: clamp(1.55rem, 4.3cqw, 3.6rem); color: #0b1b3a; margin: .1cqw 0 .95cqw; }
+  .c2-copy .mk-h1 .accent { background: linear-gradient(100deg, #2563eb, #0ea5e9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .c2-copy .mk-sub { font-size: clamp(.78rem, 1.28cqw, 1.16rem); color: #2563eb; }
+  .c2-copy .mk-desc { font-size: clamp(.68rem, .97cqw, .92rem); color: #475569; max-width: 36em; line-height: 1.65; }
+  .c2-copy .mk-btn-primary { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; box-shadow: 0 1cqw 2.4cqw rgba(37, 99, 235, .34), inset 0 1px 0 rgba(255, 255, 255, .28); }
+  .c2-copy .mk-btn-ghost { background: rgba(255, 255, 255, .78); color: #0f172a; border: 1px solid rgba(15, 23, 42, .12); box-shadow: 0 .5cqw 1.4cqw rgba(15, 23, 42, .06); backdrop-filter: blur(8px); }
+  .c2-copy .mk-facts { margin-top: 1.7cqw; gap: 1cqw; }
+  .c2-copy .mk-fact { flex: 1; padding: .9cqw 1cqw; border-radius: .9cqw; background: rgba(255, 255, 255, .68); border: 1px solid rgba(255, 255, 255, .95); box-shadow: 0 .6cqw 1.6cqw rgba(15, 23, 42, .06); backdrop-filter: blur(10px); }
+  .c2-copy .mk-fact strong { color: #0b1b3a; }
+  .c2-copy .mk-fact span { color: #64748b; opacity: 1; }
+  .c2-visual { position: relative; perspective: 1200px; min-height: 26.5cqw; display: flex; align-items: center; justify-content: center; }
+  .c2-ring { position: absolute; width: 96%; aspect-ratio: 1.25; border-radius: 50%; border: 1px solid rgba(37, 99, 235, .16); transform: rotate(-14deg); box-shadow: 0 0 0 2.6cqw rgba(37, 99, 235, .035), 0 0 0 5.6cqw rgba(14, 165, 233, .025); }
+  .c2-orb { position: absolute; width: 46%; aspect-ratio: 1; right: 2%; top: 6%; border-radius: 50%; background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .98), rgba(191, 219, 254, .8) 38%, rgba(147, 197, 253, .3) 60%, transparent 74%); box-shadow: inset -1cqw -1.4cqw 3cqw rgba(37, 99, 235, .18), 0 2cqw 5cqw rgba(37, 99, 235, .16); }
+  .c2-slab { position: relative; width: 96%; border-radius: 1.4cqw; padding: 1.35cqw; background: linear-gradient(150deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .62)); border: 1px solid rgba(255, 255, 255, .98); box-shadow: 0 3.4cqw 6.4cqw rgba(37, 99, 235, .2), 0 .9cqw 2cqw rgba(15, 23, 42, .08), inset 0 1px 0 #fff; backdrop-filter: blur(16px); transform: rotateY(-13deg) rotateX(4deg) rotateZ(1deg); transform-style: preserve-3d; }
+  .c2-slab-head { display: flex; align-items: center; justify-content: space-between; gap: 1cqw; padding: .1cqw .3cqw .9cqw; }
+  .c2-slab-head strong { font-size: clamp(9px, 1.08cqw, 13px); color: #0b1b3a; letter-spacing: -.01em; }
+  .c2-live { display: inline-flex; align-items: center; gap: .4cqw; font-size: clamp(7px, .78cqw, 10px); font-weight: 700; color: #047857; background: rgba(16, 185, 129, .12); border: 1px solid rgba(16, 185, 129, .22); padding: .24cqw .7cqw; border-radius: 999px; white-space: nowrap; }
+  .c2-live::before { content: ''; width: .45cqw; height: .45cqw; min-width: 6px; min-height: 6px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 .24cqw rgba(16, 185, 129, .2); }
+  .c2-shot { position: relative; border-radius: .9cqw; overflow: hidden; border: 1px solid rgba(37, 99, 235, .16); background: #fff; box-shadow: 0 1cqw 2.4cqw rgba(15, 23, 42, .1); }
+  .c2-shot-bar { display: flex; align-items: center; gap: .8cqw; height: 2.3cqw; padding: 0 .9cqw; background: linear-gradient(to bottom, #f8fafc, #eef2f7); border-bottom: 1px solid rgba(15, 23, 42, .08); }
+  .c2-shot-bar .dots { display: flex; gap: .34cqw; }
+  .c2-shot-bar .dots i { width: .55cqw; height: .55cqw; min-width: 6px; min-height: 6px; border-radius: 50%; background: #fca5a5; display: block; }
+  .c2-shot-bar .dots i:nth-child(2) { background: #fcd34d; }
+  .c2-shot-bar .dots i:nth-child(3) { background: #6ee7b7; }
+  .c2-url { flex: 1; text-align: center; font-size: clamp(6.5px, .72cqw, 9.5px); color: #64748b; background: #fff; border: 1px solid rgba(15, 23, 42, .08); border-radius: 999px; padding: .16cqw .8cqw; margin-right: 2.4cqw; }
+  .c2-shot img { display: block; width: 100%; height: auto; }
+  .c2-rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6cqw; margin-top: .8cqw; }
+  .c2-row { display: flex; flex-direction: column; gap: .2cqw; padding: .65cqw .8cqw; border-radius: .7cqw; background: rgba(255, 255, 255, .8); border: 1px solid rgba(37, 99, 235, .1); font-size: clamp(7px, .8cqw, 10.5px); color: #334155; box-shadow: 0 .4cqw 1cqw rgba(15, 23, 42, .04); }
+  .c2-row b { font-size: clamp(8px, .9cqw, 12px); color: #0b1b3a; letter-spacing: -.01em; }
+  .c2-row span { color: #2563eb; font-weight: 600; }
+  .c2-chip { position: absolute; display: flex; align-items: center; gap: .6cqw; padding: .7cqw .95cqw; border-radius: .85cqw; background: rgba(255, 255, 255, .9); border: 1px solid rgba(255, 255, 255, .98); box-shadow: 0 1.2cqw 2.6cqw rgba(37, 99, 235, .18), 0 .3cqw .7cqw rgba(15, 23, 42, .06), inset 0 1px 0 #fff; backdrop-filter: blur(12px); white-space: nowrap; }
+  .c2-chip .ico { width: 2.2cqw; height: 2.2cqw; min-width: 21px; min-height: 21px; border-radius: .62cqw; display: grid; place-items: center; background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff; font-weight: 700; font-size: clamp(8px, .9cqw, 12px); flex-shrink: 0; }
+  .c2-chip strong { display: block; font-size: clamp(9px, 1cqw, 12.5px); color: #0b1b3a; }
+  .c2-chip small { display: block; font-size: clamp(7px, .72cqw, 10px); color: #64748b; }
+  .c2-chip-1 { top: 2%; left: -1%; transform: translateZ(40px); }
+  .c2-chip-2 { right: -6%; bottom: -8%; }
+
+  /* ============================================================
+     C3 — BLUEPRINT STUDIO (technical drawing / systems map)
+     ============================================================ */
+  .mod-c3 { background: #f2f5f8; }
+  .c3-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .c3-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(15, 42, 74, .055) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 42, 74, .055) 1px, transparent 1px), linear-gradient(rgba(15, 42, 74, .03) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 42, 74, .03) 1px, transparent 1px); background-size: 5cqw 5cqw, 5cqw 5cqw, 1.25cqw 1.25cqw, 1.25cqw 1.25cqw; -webkit-mask-image: radial-gradient(ellipse 90% 95% at 60% 45%, #000 30%, transparent 92%); mask-image: radial-gradient(ellipse 90% 95% at 60% 45%, #000 30%, transparent 92%); }
+  .c3-bloom { position: absolute; width: 46%; aspect-ratio: 1; right: 2%; top: -26%; border-radius: 50%; background: radial-gradient(circle, rgba(37, 99, 235, .22), rgba(37, 99, 235, 0) 68%); filter: blur(48px); }
+  .c3-bloom.two { width: 34%; aspect-ratio: 1; left: -8%; bottom: -30%; background: radial-gradient(circle, rgba(14, 165, 233, .18), rgba(14, 165, 233, 0) 68%); }
+  .c3-mark { position: absolute; width: 1.4cqw; height: 1.4cqw; border-left: 1px solid rgba(15, 42, 74, .35); border-top: 1px solid rgba(15, 42, 74, .35); }
+  .c3-mark.tl { top: 1.2cqw; left: 1.2cqw; } .c3-mark.tr { top: 1.2cqw; right: 1.2cqw; border-left: 0; border-right: 1px solid rgba(15, 42, 74, .35); }
+  .c3-mark.bl { bottom: 1.2cqw; left: 1.2cqw; border-top: 0; border-bottom: 1px solid rgba(15, 42, 74, .35); } .c3-mark.br { bottom: 1.2cqw; right: 1.2cqw; border-top: 0; border-left: 0; border-right: 1px solid rgba(15, 42, 74, .35); border-bottom: 1px solid rgba(15, 42, 74, .35); }
+  .mk-nav-c3 { background: rgba(255, 255, 255, .72); border-bottom: 1px solid rgba(15, 42, 74, .1); backdrop-filter: blur(10px); }
+  .mk-nav-c3 .mk-logo { color: #0a2440; }
+  .mk-nav-c3 .mk-logo-mark { background: #0a2440; color: #fff; border-radius: .35cqw; }
+  .mk-nav-c3 .mk-links { color: #334155; }
+  .mk-nav-c3 .mk-links .on { color: #0a2440; border-bottom: 1.5px solid #1d4ed8; padding-bottom: .25cqw; }
+  .mk-nav-c3 .mk-circle { border: 1px solid rgba(15, 42, 74, .16); background: #fff; color: #334155; border-radius: .45cqw; }
+  .c3-body { position: relative; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 2.2cqw; padding: 3.7cqw 3.6cqw 3.9cqw; }
+  .c3-copy .mk-eyebrow { background: #fff; color: #1d4ed8; border: 1px solid rgba(29, 78, 216, .22); border-radius: .45cqw; font-family: ui-monospace, 'SF Mono', Menlo, monospace; text-transform: uppercase; letter-spacing: .08em; font-size: clamp(7px, .78cqw, 10px); padding: .42cqw .85cqw; margin-bottom: 1.1cqw; }
+  .c3-copy .mk-eyebrow i { border-radius: 1px; background: #1d4ed8; box-shadow: none; width: .5cqw; height: .5cqw; }
+  .c3-copy .mk-h1 { font-size: clamp(1.55rem, 4.15cqw, 3.5rem); color: #0a2440; margin: .1cqw 0 .95cqw; }
+  .c3-copy .mk-h1 .accent { color: #1d4ed8; background: linear-gradient(to top, rgba(29, 78, 216, .16) 0 34%, transparent 34%); padding: 0 .06em; }
+  .c3-copy .mk-sub { font-size: clamp(.78rem, 1.26cqw, 1.14rem); color: #1d4ed8; }
+  .c3-copy .mk-desc { font-size: clamp(.68rem, .96cqw, .92rem); color: #475569; max-width: 36em; line-height: 1.65; }
+  .c3-copy .mk-btn-primary { background: #0a2440; color: #fff; border-radius: .5cqw; box-shadow: 0 1cqw 2.2cqw rgba(10, 36, 64, .24), inset 0 1px 0 rgba(255, 255, 255, .14); }
+  .c3-copy .mk-btn-ghost { background: #fff; color: #0a2440; border: 1px solid rgba(10, 36, 64, .2); border-radius: .5cqw; box-shadow: 0 .4cqw 1.2cqw rgba(10, 36, 64, .06); }
+  .c3-copy .mk-facts { margin-top: 1.7cqw; padding-top: 1.3cqw; border-top: 1px dashed rgba(10, 36, 64, .22); gap: 2.4cqw; }
+  .c3-copy .mk-fact strong { color: #0a2440; }
+  .c3-copy .mk-fact span { color: #64748b; opacity: 1; }
+  .c3-visual { position: relative; min-height: 27cqw; display: flex; align-items: center; justify-content: center; }
+  .c3-panel { position: relative; width: 100%; aspect-ratio: 1.16; border-radius: 1cqw; background: linear-gradient(160deg, rgba(255, 255, 255, .92), rgba(241, 246, 252, .82)); border: 1px solid rgba(10, 36, 64, .16); box-shadow: 0 2.8cqw 5.6cqw rgba(10, 36, 64, .14), 0 .6cqw 1.4cqw rgba(10, 36, 64, .06), inset 0 1px 0 #fff; backdrop-filter: blur(10px); overflow: hidden; }
+  .c3-panel::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(10, 36, 64, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(10, 36, 64, .05) 1px, transparent 1px); background-size: 2cqw 2cqw; -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%); mask-image: linear-gradient(to bottom, #000, transparent 85%); }
+  .c3-panel-head { position: absolute; top: 1.1cqw; left: 1.2cqw; right: 1.2cqw; display: flex; justify-content: space-between; align-items: center; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: clamp(6.5px, .72cqw, 9.5px); letter-spacing: .1em; text-transform: uppercase; color: #64748b; }
+  .c3-panel-head b { color: #0a2440; font-weight: 700; }
+  .c3-panel-head .dot { display: inline-block; width: .5cqw; height: .5cqw; border-radius: 50%; background: #1d4ed8; margin-right: .4cqw; }
+  .c3-stack { position: absolute; inset: 3.4cqw 3cqw 2.4cqw; perspective: 900px; display: flex; align-items: center; justify-content: center; }
+  .c3-layer { position: absolute; width: 62%; height: 36%; border-radius: .9cqw; border: 1px solid rgba(10, 36, 64, .22); background: linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(226, 236, 248, .82)); box-shadow: 0 1.6cqw 3cqw rgba(10, 36, 64, .14), inset 0 1px 0 #fff; transform: rotateX(58deg) rotateZ(-42deg); display: flex; align-items: center; justify-content: center; }
+  .c3-layer.l1 { transform: translateY(-36%) rotateX(58deg) rotateZ(-42deg); background: linear-gradient(145deg, #12325a, #0a2440); border-color: rgba(148, 163, 184, .4); box-shadow: 0 2.4cqw 4cqw rgba(10, 36, 64, .34), inset 0 1px 0 rgba(255, 255, 255, .2); }
+  .c3-layer.l2 { transform: translateY(0) rotateX(58deg) rotateZ(-42deg); }
+  .c3-layer.l3 { transform: translateY(36%) rotateX(58deg) rotateZ(-42deg); }
+  .c3-layer .glyph { transform: rotateZ(42deg) rotateX(-58deg) translateY(-.4cqw); font-weight: 800; font-size: clamp(11px, 1.35cqw, 17px); letter-spacing: -.01em; color: #0a2440; white-space: nowrap; }
+  .c3-layer.l1 .glyph { color: #fff; }
+  .c3-layer .glyph small { display: block; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: clamp(6px, .66cqw, 9px); letter-spacing: .12em; opacity: .65; font-weight: 600; margin-top: .1cqw; }
+  .c3-leader { position: absolute; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: clamp(6.5px, .72cqw, 9.5px); text-transform: uppercase; letter-spacing: .08em; color: #475569; display: flex; align-items: center; gap: .5cqw; white-space: nowrap; }
+  .c3-leader::before { content: ''; width: 2.4cqw; height: 1px; background: rgba(10, 36, 64, .4); }
+  .c3-leader::after { content: ''; width: .45cqw; height: .45cqw; border-radius: 50%; background: #1d4ed8; order: -1; }
+  .c3-leader b { color: #0a2440; }
+  .c3-leader.a { top: 20%; right: 4%; }
+  .c3-leader.b { top: 47%; right: 1%; }
+  .c3-leader.c { top: 73%; right: 6%; }
+  .c3-leader.a::before, .c3-leader.b::before, .c3-leader.c::before { display: none; }
+  .c3-leader.a::after, .c3-leader.b::after, .c3-leader.c::after { display: none; }
+  .c3-leader.a { padding-left: 2.6cqw; background: linear-gradient(to right, transparent 0 2.6cqw, rgba(10, 36, 64, .4) 2.6cqw 100%) left center / 100% 1px no-repeat; }
+  .c3-leader.b { padding-left: 2.2cqw; background: linear-gradient(to right, transparent 0 2.2cqw, rgba(10, 36, 64, .4) 2.2cqw 100%) left center / 100% 1px no-repeat; }
+  .c3-leader.c { padding-left: 2.4cqw; background: linear-gradient(to right, transparent 0 2.4cqw, rgba(10, 36, 64, .4) 2.4cqw 100%) left center / 100% 1px no-repeat; }
+  .c3-axis { position: absolute; left: 1.4cqw; top: 24%; bottom: 24%; width: 1px; background: repeating-linear-gradient(to bottom, rgba(10, 36, 64, .35) 0 6px, transparent 6px 11px); }
+  .c3-axis::before, .c3-axis::after { content: ''; position: absolute; left: -2px; width: 5px; height: 1px; background: rgba(10, 36, 64, .45); }
+  .c3-axis::before { top: 0; } .c3-axis::after { bottom: 0; }
+  .c3-panel-foot { position: absolute; bottom: 1cqw; left: 1.2cqw; right: 1.2cqw; display: flex; justify-content: space-between; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: clamp(6px, .66cqw, 9px); letter-spacing: .1em; text-transform: uppercase; color: #94a3b8; }
+  .c3-panel-foot .blue { color: #1d4ed8; }
+
+  /* ============================================================
+     C4 — SANDSTONE & INK (warm premium, fanned glass cards)
+     ============================================================ */
+  .mod-c4 { background: linear-gradient(150deg, #f8f1e7 0%, #f2e8d9 52%, #eadccb 100%); }
+  .c4-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .c4-grain { position: absolute; inset: 0; opacity: .5; background-image: radial-gradient(rgba(120, 72, 30, .1) 1px, transparent 1px); background-size: 1.6cqw 1.6cqw; -webkit-mask-image: linear-gradient(115deg, #000 10%, transparent 70%); mask-image: linear-gradient(115deg, #000 10%, transparent 70%); }
+  .c4-bloom { position: absolute; border-radius: 50%; filter: blur(56px); }
+  .c4-bloom.one { width: 48%; aspect-ratio: 1; right: 0%; top: -28%; background: radial-gradient(circle, rgba(194, 65, 12, .26), rgba(194, 65, 12, 0) 68%); }
+  .c4-bloom.two { width: 42%; aspect-ratio: 1; left: -12%; bottom: -34%; background: radial-gradient(circle, rgba(15, 118, 110, .2), rgba(15, 118, 110, 0) 68%); }
+  .c4-arc { position: absolute; width: 52%; aspect-ratio: 1.5; right: -8%; bottom: -44%; border-radius: 50%; border-top: 1px solid rgba(120, 72, 30, .18); box-shadow: 0 -2.4cqw 6cqw rgba(194, 65, 12, .12); }
+  .mk-nav-c4 { background: rgba(252, 247, 239, .62); border-bottom: 1px solid rgba(120, 72, 30, .12); backdrop-filter: blur(10px); }
+  .mk-nav-c4 .mk-logo { color: #231a12; }
+  .mk-nav-c4 .mk-logo-mark { background: linear-gradient(135deg, #231a12, #4a3423); color: #fff; }
+  .mk-nav-c4 .mk-links { color: #4a3b2d; }
+  .mk-nav-c4 .mk-links .on { color: #231a12; border-bottom: 1.5px solid #c2410c; padding-bottom: .25cqw; }
+  .mk-nav-c4 .mk-circle { border: 1px solid rgba(120, 72, 30, .2); background: rgba(255, 252, 247, .8); color: #4a3b2d; }
+  .c4-body { position: relative; z-index: 3; display: grid; grid-template-columns: .98fr 1.02fr; align-items: center; gap: 2.2cqw; padding: 3.6cqw 3.6cqw 3.9cqw; }
+  .c4-copy .mk-eyebrow { background: rgba(255, 252, 247, .8); color: #9a3412; border: 1px solid rgba(194, 65, 12, .2); box-shadow: 0 .4cqw 1.2cqw rgba(120, 72, 30, .07); margin-bottom: 1.1cqw; }
+  .c4-copy .mk-eyebrow i { background: #c2410c; box-shadow: 0 0 0 .25cqw rgba(194, 65, 12, .16); }
+  .c4-copy .mk-h1 { font-size: clamp(1.55rem, 4.2cqw, 3.55rem); color: #231a12; margin: .1cqw 0 .95cqw; }
+  .c4-copy .mk-h1 .accent { color: #c2410c; }
+  .c4-copy .mk-sub { font-size: clamp(.78rem, 1.26cqw, 1.14rem); color: #9a3412; }
+  .c4-copy .mk-desc { font-size: clamp(.68rem, .96cqw, .92rem); color: #57534e; max-width: 36em; line-height: 1.65; }
+  .c4-copy .mk-btn-primary { background: #231a12; color: #fff; box-shadow: 0 1cqw 2.2cqw rgba(35, 26, 18, .26), inset 0 1px 0 rgba(255, 255, 255, .14); }
+  .c4-copy .mk-btn-ghost { background: rgba(255, 252, 247, .82); color: #231a12; border: 1px solid rgba(35, 26, 18, .16); box-shadow: 0 .4cqw 1.2cqw rgba(120, 72, 30, .08); backdrop-filter: blur(8px); }
+  .c4-copy .mk-facts { margin-top: 1.7cqw; padding-top: 1.3cqw; border-top: 1px solid rgba(120, 72, 30, .16); }
+  .c4-copy .mk-fact strong { color: #231a12; }
+  .c4-copy .mk-fact span { color: #78716c; opacity: 1; }
+  .c4-visual { position: relative; perspective: 1200px; min-height: 27cqw; display: flex; align-items: center; justify-content: center; }
+  .c4-disc { position: absolute; width: 74%; aspect-ratio: 1; left: 4%; top: 50%; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, .92), rgba(253, 230, 200, .68) 38%, rgba(251, 191, 146, .28) 60%, transparent 74%); box-shadow: inset -1cqw -1.4cqw 3cqw rgba(194, 65, 12, .14), 0 2cqw 5cqw rgba(194, 65, 12, .14); }
+  .c4-card { position: absolute; border-radius: 1.25cqw; transform-style: preserve-3d; }
+  .c4-card.back { width: 68%; height: 56%; left: 10%; top: 10%; background: linear-gradient(150deg, rgba(255, 252, 247, .82), rgba(255, 243, 228, .58)); border: 1px solid rgba(255, 255, 255, .95); box-shadow: 0 2.4cqw 5cqw rgba(120, 72, 30, .16), inset 0 1px 0 #fff; backdrop-filter: blur(12px); transform: rotateY(-15deg) rotateX(5deg) rotateZ(-5deg) translateZ(-30px); }
+  .c4-card.mid { width: 72%; height: 60%; left: 16%; top: 18%; background: linear-gradient(150deg, rgba(255, 252, 247, .92), rgba(255, 246, 235, .7)); border: 1px solid rgba(255, 255, 255, .98); box-shadow: 0 3cqw 5.6cqw rgba(120, 72, 30, .2), inset 0 1px 0 #fff; backdrop-filter: blur(14px); transform: rotateY(-14deg) rotateX(5deg) rotateZ(1.5deg) translateZ(0); padding: 1.1cqw; }
+  .c4-card.front { width: 62%; right: -2%; bottom: 0%; padding: 1.3cqw 1.4cqw; background: linear-gradient(150deg, rgba(35, 26, 18, .97), rgba(58, 40, 27, .94)); border: 1px solid rgba(255, 255, 255, .12); color: #fbf5ee; box-shadow: 0 3.2cqw 6cqw rgba(35, 26, 18, .34), inset 0 1px 0 rgba(255, 255, 255, .14); transform: rotateY(-12deg) rotateX(5deg) rotateZ(-1.5deg) translateZ(48px); }
+  .c4-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .9cqw; }
+  .c4-card-head strong { font-size: clamp(9px, 1.05cqw, 13px); letter-spacing: -.01em; }
+  .c4-card-head span { font-size: clamp(7px, .74cqw, 10px); font-weight: 700; color: #86efac; background: rgba(52, 211, 153, .12); border: 1px solid rgba(52, 211, 153, .24); padding: .22cqw .7cqw; border-radius: 999px; display: inline-flex; align-items: center; gap: .35cqw; }
+  .c4-card-head span::before { content: ''; width: .42cqw; height: .42cqw; min-width: 6px; min-height: 6px; border-radius: 50%; background: #34d399; }
+  .c4-row { display: flex; align-items: center; justify-content: space-between; gap: .8cqw; padding: .62cqw .8cqw; margin-bottom: .5cqw; border-radius: .68cqw; background: rgba(255, 255, 255, .05); border: 1px solid rgba(148, 163, 184, .16); font-size: clamp(7.5px, .84cqw, 11px); color: #f1e7da; }
+  .c4-row:last-child { margin-bottom: 0; }
+  .c4-row .tag { font-size: clamp(6.5px, .7cqw, 9.5px); color: #fcd9b6; background: rgba(251, 146, 60, .16); border-radius: 999px; padding: .16cqw .58cqw; white-space: nowrap; }
+  .c4-float { position: absolute; display: flex; align-items: center; gap: .65cqw; padding: .75cqw 1cqw; border-radius: .9cqw; background: rgba(255, 252, 247, .9); border: 1px solid rgba(255, 255, 255, .98); box-shadow: 0 1.2cqw 2.8cqw rgba(120, 72, 30, .2), 0 .3cqw .8cqw rgba(120, 72, 30, .08), inset 0 1px 0 #fff; backdrop-filter: blur(12px); white-space: nowrap; }
+  .c4-float .ico { width: 2.3cqw; height: 2.3cqw; min-width: 22px; min-height: 22px; border-radius: .65cqw; display: grid; place-items: center; background: linear-gradient(135deg, #c2410c, #9a3412); color: #fff; font-weight: 700; font-size: clamp(8px, .92cqw, 12px); flex-shrink: 0; }
+  .c4-float strong { display: block; font-size: clamp(9px, 1.02cqw, 13px); color: #231a12; letter-spacing: -.01em; }
+  .c4-float small { display: block; font-size: clamp(7px, .72cqw, 10px); color: #78716c; }
+  .c4-float-1 { top: 1%; left: 0%; transform: rotate(-2deg); }
+  .c4-float-2 { right: 0%; top: 18%; transform: rotate(2deg); }
+  .c4-float .teal { background: linear-gradient(135deg, #0f766e, #115e59); }
+
+  @media (max-width: 700px) {
+    #frame-content { padding-inline: 1rem; }
+    .c1-body, .c2-body, .c3-body, .c4-body { grid-template-columns: 1fr; }
+    .c1-copy .mk-h1, .c2-copy .mk-h1, .c3-copy .mk-h1, .c4-copy .mk-h1 { font-size: 8.2cqw; }
+    .c1-visual, .c2-visual, .c3-visual, .c4-visual { min-height: 52cqw; }
+    .c2-copy .mk-facts { flex-direction: column; }
+    .c1-rail { display: none; }
+    .c3-leader { display: none; }
+  }
+</style>
+
+<div class="board-intro">
+  <h2>More takes on C — pick the one that feels right</h2>
+  <p class="subtitle">You liked <strong>Bright Architectural Glass</strong>, so here are four more light, premium directions in that family. Same real copy, CTAs and proof points. Click your favourite.</p>
+  <p class="hint">The “How I Work” 3D cards are next, once the hero direction is locked.</p>
+</div>
+
+<div class="hero-options">
+
+  <!-- C1 -->
+  <div class="hero-option option" data-choice="c1" onclick="toggleSelect(this)">
+    <div class="hero-option-head">
+      <div class="dir-badge">C1</div>
+      <div>
+        <h3>Ivory Atelier <span class="rec">Editorial</span></h3>
+        <p>Warm ivory canvas, architectural grid and an arched dark “window” displaying the live Jitume Hub platform, with white glass stat chips floating around it. Gallery-like, refined and human.</p>
+      </div>
+    </div>
+    <div class="mock mod-c1">
+      <div class="c1-bg">
+        <div class="c1-grid"></div>
+        <div class="c1-bloom one"></div>
+        <div class="c1-bloom two"></div>
+        <div class="c1-rule"></div>
+      </div>
+      <div class="mk-nav mk-nav-c1">
+        <div class="mk-logo"><span class="mk-logo-mark">&lt;/&gt;</span> Edward M.</div>
+        <div class="mk-links"><span class="on">Home</span><span>Services</span><span>Work</span><span>About</span><span>Blog</span><span>Contact</span></div>
+        <div class="mk-actions"><span class="mk-circle">◐</span><span class="mk-circle">⌘</span></div>
+      </div>
+      <span class="c1-rail">Websites · Software · Infrastructure</span>
+      <div class="c1-body">
+        <div class="c1-copy">
+          <span class="mk-eyebrow"><i></i> For Kenyan businesses &amp; institutions</span>
+          <h1 class="mk-h1">Help customers find you. Cut manual work. <span class="accent">Keep IT running.</span></h1>
+          <p class="mk-sub">Business websites · Custom software · IT support &amp; networks</p>
+          <p class="mk-desc">Practical websites, business software, and IT support—delivered with clear scope, steady updates, and documentation your team can use.</p>
+          <div class="mk-ctas">
+            <span class="mk-btn mk-btn-primary">Tell me what's slowing you down →</span>
+            <span class="mk-btn mk-btn-ghost">See live projects</span>
+          </div>
+          <div class="mk-facts">
+            <div class="mk-fact"><strong>150+</strong><span>Computers supported in labs</span></div>
+            <div class="mk-fact"><strong>Live platform</strong><span>Jitume Hub built &amp; running</span></div>
+            <div class="mk-fact"><strong>Kenya-based</strong><span>Available for remote work</span></div>
+          </div>
+        </div>
+        <div class="c1-visual">
+          <div class="c1-halo"></div>
+          <div class="c1-arch">
+            <div class="c1-arch-inner">
+              <span class="c1-arch-tag">Jitume Hub · Live</span>
+              <img src="/files/jitume_tvet_website.webp" alt="">
+            </div>
+          </div>
+          <div class="c1-chip c1-chip-1"><span class="ico">W</span><div><strong>Websites</strong><small>Fast, clear, found on Google</small></div></div>
+          <div class="c1-chip c1-chip-2"><span class="ico">&lt;/&gt;</span><div><strong>Custom software</strong><small>Built around your workflow</small></div></div>
+          <div class="c1-chip c1-chip-3"><span class="ico gold">N</span><div><strong>150+ computers</strong><small>Supported in labs</small></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C2 -->
+  <div class="hero-option option" data-choice="c2" onclick="toggleSelect(this)">
+    <div class="hero-option-head">
+      <div class="dir-badge">C2</div>
+      <div>
+        <h3>Frosted Daylight <span class="rec">Airy</span></h3>
+        <p>Cool, luminous daylight with soft blue/teal light and one large frosted-glass slab showing the real Jitume Hub site plus system rows. Bright, modern and effortless — the lightest of the four.</p>
+      </div>
+    </div>
+    <div class="mock mod-c2">
+      <div class="c2-bg">
+        <div class="c2-lines"></div>
+        <div class="c2-bloom one"></div>
+        <div class="c2-bloom two"></div>
+        <div class="c2-bloom three"></div>
+      </div>
+      <div class="mk-nav mk-nav-c2">
+        <div class="mk-logo"><span class="mk-logo-mark">&lt;/&gt;</span> Edward M.</div>
+        <div class="mk-links"><span class="on">Home</span><span>Services</span><span>Work</span><span>About</span><span>Blog</span><span>Contact</span></div>
+        <div class="mk-actions"><span class="mk-circle">◐</span><span class="mk-circle">⌘</span></div>
+      </div>
+      <div class="c2-body">
+        <div class="c2-copy">
+          <span class="mk-eyebrow"><i></i> For Kenyan businesses &amp; institutions</span>
+          <h1 class="mk-h1">Help customers find you. Cut manual work. <span class="accent">Keep IT running.</span></h1>
+          <p class="mk-sub">Business websites · Custom software · IT support &amp; networks</p>
+          <p class="mk-desc">Practical websites, business software, and IT support—delivered with clear scope, steady updates, and documentation your team can use.</p>
+          <div class="mk-ctas">
+            <span class="mk-btn mk-btn-primary">Tell me what's slowing you down →</span>
+            <span class="mk-btn mk-btn-ghost">See live projects</span>
+          </div>
+          <div class="mk-facts">
+            <div class="mk-fact"><strong>150+</strong><span>Computers supported in labs</span></div>
+            <div class="mk-fact"><strong>Live platform</strong><span>Jitume Hub built &amp; running</span></div>
+            <div class="mk-fact"><strong>Kenya-based</strong><span>Available for remote work</span></div>
+          </div>
+        </div>
+        <div class="c2-visual">
+          <div class="c2-ring"></div>
+          <div class="c2-orb"></div>
+          <div class="c2-slab">
+            <div class="c2-slab-head"><strong>Business systems</strong><span class="c2-live">All systems live</span></div>
+            <div class="c2-shot">
+              <div class="c2-shot-bar"><span class="dots"><i></i><i></i><i></i></span><span class="c2-url">jitumeintvet.kstvet.ac.ke</span></div>
+              <img src="/files/jitume_tvet_website.webp" alt="">
+            </div>
+            <div class="c2-rows">
+              <div class="c2-row"><b>Websites</b><span>Live</span></div>
+              <div class="c2-row"><b>Custom software</b><span>Automated</span></div>
+              <div class="c2-row"><b>IT &amp; networks</b><span>Monitored</span></div>
+            </div>
+          </div>
+          <div class="c2-chip c2-chip-1"><span class="ico">W</span><div><strong>Websites</strong><small>Fast, clear, found on Google</small></div></div>
+          <div class="c2-chip c2-chip-2"><span class="ico">N</span><div><strong>150+ computers</strong><small>Supported in labs</small></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C3 -->
+  <div class="hero-option option" data-choice="c3" onclick="toggleSelect(this)">
+    <div class="hero-option-head">
+      <div class="dir-badge">C3</div>
+      <div>
+        <h3>Blueprint Studio <span class="rec">Precise</span></h3>
+        <p>Technical drawing canvas with fine blueprint grid, registration marks and an exploded three-layer systems diagram (website → software → infrastructure) in a glass schematic panel. Engineering-grade trust for institutions.</p>
+      </div>
+    </div>
+    <div class="mock mod-c3">
+      <div class="c3-bg">
+        <div class="c3-grid"></div>
+        <div class="c3-bloom"></div>
+        <div class="c3-bloom two"></div>
+        <span class="c3-mark tl"></span><span class="c3-mark tr"></span><span class="c3-mark bl"></span><span class="c3-mark br"></span>
+      </div>
+      <div class="mk-nav mk-nav-c3">
+        <div class="mk-logo"><span class="mk-logo-mark">&lt;/&gt;</span> Edward M.</div>
+        <div class="mk-links"><span class="on">Home</span><span>Services</span><span>Work</span><span>About</span><span>Blog</span><span>Contact</span></div>
+        <div class="mk-actions"><span class="mk-circle">◐</span><span class="mk-circle">⌘</span></div>
+      </div>
+      <div class="c3-body">
+        <div class="c3-copy">
+          <span class="mk-eyebrow"><i></i> For Kenyan businesses &amp; institutions</span>
+          <h1 class="mk-h1">Help customers find you. Cut manual work. <span class="accent">Keep IT running.</span></h1>
+          <p class="mk-sub">Business websites · Custom software · IT support &amp; networks</p>
+          <p class="mk-desc">Practical websites, business software, and IT support—delivered with clear scope, steady updates, and documentation your team can use.</p>
+          <div class="mk-ctas">
+            <span class="mk-btn mk-btn-primary">Tell me what's slowing you down →</span>
+            <span class="mk-btn mk-btn-ghost">See live projects</span>
+          </div>
+          <div class="mk-facts">
+            <div class="mk-fact"><strong>150+</strong><span>Computers supported in labs</span></div>
+            <div class="mk-fact"><strong>Live platform</strong><span>Jitume Hub built &amp; running</span></div>
+            <div class="mk-fact"><strong>Kenya-based</strong><span>Available for remote work</span></div>
+          </div>
+        </div>
+        <div class="c3-visual">
+          <div class="c3-panel">
+            <div class="c3-panel-head"><span><span class="dot"></span><b>Systems map</b></span><span>Fig. 01</span></div>
+            <div class="c3-stack">
+              <div class="c3-layer l1"><span class="glyph">Websites<small>FIND · CONVERT</small></span></div>
+              <div class="c3-layer l2"><span class="glyph">Software<small>RUN · AUTOMATE</small></span></div>
+              <div class="c3-layer l3"><span class="glyph">Infrastructure<small>SUPPORT · SCALE</small></span></div>
+              <span class="c3-leader a"><b>01</b> Websites</span>
+              <span class="c3-leader b"><b>02</b> Custom software</span>
+              <span class="c3-leader c"><b>03</b> IT &amp; networks</span>
+            </div>
+            <div class="c3-axis"></div>
+            <div class="c3-panel-foot"><span>Clear scope · steady updates</span><span class="blue">Documented handover</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C4 -->
+  <div class="hero-option option" data-choice="c4" onclick="toggleSelect(this)">
+    <div class="hero-option-head">
+      <div class="dir-badge">C4</div>
+      <div>
+        <h3>Sandstone &amp; Ink <span class="rec">Warm</span></h3>
+        <p>Warm sandstone canvas with espresso ink type, terracotta accents and a fanned stack of three glass system cards — two luminous, one deep ink. Confident, premium studio feel with warmth.</p>
+      </div>
+    </div>
+    <div class="mock mod-c4">
+      <div class="c4-bg">
+        <div class="c4-grain"></div>
+        <div class="c4-bloom one"></div>
+        <div class="c4-bloom two"></div>
+        <div class="c4-arc"></div>
+      </div>
+      <div class="mk-nav mk-nav-c4">
+        <div class="mk-logo"><span class="mk-logo-mark">&lt;/&gt;</span> Edward M.</div>
+        <div class="mk-links"><span class="on">Home</span><span>Services</span><span>Work</span><span>About</span><span>Blog</span><span>Contact</span></div>
+        <div class="mk-actions"><span class="mk-circle">◐</span><span class="mk-circle">⌘</span></div>
+      </div>
+      <div class="c4-body">
+        <div class="c4-copy">
+          <span class="mk-eyebrow"><i></i> For Kenyan businesses &amp; institutions</span>
+          <h1 class="mk-h1">Help customers find you. Cut manual work. <span class="accent">Keep IT running.</span></h1>
+          <p class="mk-sub">Business websites · Custom software · IT support &amp; networks</p>
+          <p class="mk-desc">Practical websites, business software, and IT support—delivered with clear scope, steady updates, and documentation your team can use.</p>
+          <div class="mk-ctas">
+            <span class="mk-btn mk-btn-primary">Tell me what's slowing you down →</span>
+            <span class="mk-btn mk-btn-ghost">See live projects</span>
+          </div>
+          <div class="mk-facts">
+            <div class="mk-fact"><strong>150+</strong><span>Computers supported in labs</span></div>
+            <div class="mk-fact"><strong>Live platform</strong><span>Jitume Hub built &amp; running</span></div>
+            <div class="mk-fact"><strong>Kenya-based</strong><span>Available for remote work</span></div>
+          </div>
+        </div>
+        <div class="c4-visual">
+          <div class="c4-disc"></div>
+          <div class="c4-card back"></div>
+          <div class="c4-card mid">
+            <div class="c4-card-head" style="color:#231a12"><strong>Your systems</strong><span style="color:#047857;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.22)">Live</span></div>
+            <div class="c4-row" style="background:rgba(255,252,247,.9);border-color:rgba(120,72,30,.14);color:#3f3327"><span>Websites &amp; customer portals</span><span class="tag" style="color:#9a3412;background:rgba(194,65,12,.1)">Live</span></div>
+            <div class="c4-row" style="background:rgba(255,252,247,.9);border-color:rgba(120,72,30,.14);color:#3f3327"><span>Custom business software</span><span class="tag" style="color:#9a3412;background:rgba(194,65,12,.1)">Automated</span></div>
+            <div class="c4-row" style="background:rgba(255,252,247,.9);border-color:rgba(120,72,30,.14);color:#3f3327"><span>IT support &amp; networks</span><span class="tag" style="color:#9a3412;background:rgba(194,65,12,.1)">Monitored</span></div>
+          </div>
+          <div class="c4-card front">
+            <div class="c4-card-head"><strong>Jitume Hub</strong><span>Built &amp; running</span></div>
+            <div class="c4-row"><span>Live platform for the TVET institution</span><span class="tag">Live</span></div>
+            <div class="c4-row"><span>Documented, handed over, running</span><span class="tag">Done</span></div>
+          </div>
+          <div class="c4-float c4-float-1"><span class="ico">W</span><div><strong>Websites</strong><small>Fast, clear, found on Google</small></div></div>
+          <div class="c4-float c4-float-2"><span class="ico teal">N</span><div><strong>150+ computers</strong><small>Supported in labs</small></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="section" style="margin-top: 1.6rem; margin-bottom: 0;">
+  <p class="hint">If you like parts of two of these, say which — e.g. “C2 layout with C1 arch” — and I will combine them.</p>
+</div>
