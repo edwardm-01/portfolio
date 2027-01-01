@@ -141,6 +141,7 @@ const readProjects = `(() => {
     return {
         display: gridStyle.display,
         overflowX: gridStyle.overflowX,
+        hoverHover: window.matchMedia('(hover: hover)').matches,
         gridScrollWidth: grid.scrollWidth,
         gridClientWidth: grid.clientWidth,
         gridWidth: gridRect.width,
@@ -219,5 +220,10 @@ test('browser: desktop keeps the horizontal fanned project deck at 1440px', { sk
     assert.equal(state.cards.length, 3);
     assert.ok(state.cards[0].width < state.gridWidth * 0.45, 'desktop cards should stay compact inside the horizontal deck');
     assert.notEqual(state.cards[1].rotate, 'none', 'desktop fanned rotation should remain');
-    assert.equal(state.cards[1].mediaPosition, 'absolute', 'desktop interactive media should retain its overlay treatment');
+    assert.notEqual(state.cards[1].mediaPosition, 'relative', 'desktop must not receive the mobile media override');
+    if (state.hoverHover) {
+        assert.equal(state.cards[1].mediaPosition, 'absolute', 'desktop interactive media should retain its overlay treatment');
+    } else {
+        assert.equal(state.cards[1].mediaPosition, 'static', 'non-hover desktop should keep the base media flow');
+    }
 });
