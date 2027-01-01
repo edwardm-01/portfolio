@@ -14,87 +14,59 @@ const pages = {
 const css = readFileSync(join(root, 'css/style.css'), 'utf8');
 const js = readFileSync(join(root, 'js/main.js'), 'utf8');
 
-function cssBlocks(source, headerPattern) {
-    const blocks = [];
-    const regex = new RegExp(headerPattern, 'g');
-    let match;
-    while ((match = regex.exec(source))) {
-        const braceStart = source.indexOf('{', match.index);
-        let depth = 0;
-        for (let i = braceStart; i < source.length; i++) {
-            if (source[i] === '{') depth++;
-            else if (source[i] === '}') {
-                depth--;
-                if (depth === 0) {
-                    blocks.push(source.slice(match.index, i + 1));
-                    break;
-                }
-            }
-        }
-    }
-    return blocks;
-}
+const expectedHrefs = {
+    index: ['/', '#services', '#work', '#about', '/blog', '#contact'],
+    notFound: ['/', '/#services', '/#work', '/#about', '/blog', '/#contact'],
+    blog: ['/', '/#services', '/#work', '/#about', '/blog', '/#contact']
+};
 
-function bottomNav(source) {
-    const start = source.indexOf('<nav class="mobile-bottom-nav"');
-    assert.notEqual(start, -1, 'mobile bottom navigation missing');
-    const end = source.indexOf('</nav>', start);
+function navLinksMarkup(source) {
+    const start = source.indexOf('<div class="nav-links" id="navLinks">');
+    assert.notEqual(start, -1, 'top navigation links missing');
+    const end = source.indexOf('</div>', start);
     return source.slice(start, end);
 }
 
-test('every page includes a six-item icon bottom navigation with matching destinations', () => {
-    const expectedLabels = ['Home', 'Services', 'Work', 'About', 'Blog', 'Contact'];
-    const expectedHrefs = {
-        index: ['/', '#services', '#work', '#about', '/blog', '#contact'],
-        notFound: ['/', '/#services', '/#work', '/#about', '/blog', '/#contact'],
-        blog: ['/', '/#services', '/#work', '/#about', '/blog', '/#contact']
-    };
-
+test('every page restores the top hamburger drawer and removes the bottom navigation', () => {
     for (const [name, source] of Object.entries(pages)) {
-        const nav = bottomNav(source);
-        assert.match(nav, /aria-label="Mobile navigation"/, `${name} bottom nav needs a distinct label`);
-        assert.equal((nav.match(/<svg\b/g) ?? []).length, 6, `${name} bottom nav needs six inline SVG icons`);
-        assert.doesNotMatch(nav, /<i\b/, `${name} bottom nav should not depend on external icon fonts`);
-        const labels = [...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(match => match[1]);
-        assert.deepEqual(labels, expectedLabels, `${name} bottom nav labels`);
-        const hrefs = [...nav.matchAll(/<a class="bottom-nav-link" href="([^"]+)"/g)].map(match => match[1]);
-        assert.deepEqual(hrefs, expectedHrefs[name], `${name} bottom nav destinations`);
+        assert.doesNotMatch(source, /mobile-bottom-nav|bottom-nav-link/, `${name} should not include bottom navigation`);
+        assert.match(source, /<button class="mobile-menu-toggle" id="mobileToggle" type="button" aria-label="Open navigation menu" aria-controls="navLinks" aria-expanded="false">/, `${name} needs the hamburger toggle`);
+        assert.equal((source.match(/class="hamburger-line"/g) ?? []).length, 3, `${name} hamburger needs three lines`);
+
+        const links = navLinksMarkup(source);
+        const hrefs = [...links.matchAll(/<a href="([^"]+)" class="nav-link"/g)].map(match => match[1]);
+        assert.deepEqual(hrefs, expectedHrefs[name], `${name} navigation destinations`);
+        assert.equal((links.match(/<a\b/g) ?? []).length, 6, `${name} needs six top navigation links`);
     }
 });
 
-test('mobile bottom navigation is app-styled, safe-area aware and replaces the mobile hamburger', () => {
-    const baseRule = css.match(/\.mobile-bottom-nav\s*\{([^}]*)\}/);
-    assert.ok(baseRule, '.mobile-bottom-nav base rule missing');
-    assert.match(baseRule[1], /display:\s*none/);
-    assert.match(baseRule[1], /position:\s*fixed/);
-    assert.match(baseRule[1], /bottom:\s*0/);
-    assert.match(baseRule[1], /z-index:\s*1\d{3}/);
-    assert.match(baseRule[1], /backdrop-filter:\s*blur/);
-    assert.match(baseRule[1], /padding-bottom:\s*env\(safe-area-inset-bottom/);
+test('mobile navigation styles use the hamburger drawer without a bottom bar', () => {
+    assert.doesNotMatch(css, /\.mobile-bottom-nav|\.bottom-nav-link|--bottom-nav-height/);
 
-    const mobileBlock = cssBlocks(css, '@media \\(max-width: 767px\\)').find(block => /\.mobile-bottom-nav\s*\{/.test(block));
-    assert.ok(mobileBlock, 'mobile bottom navigation media block missing');
-    assert.match(mobileBlock, /\.mobile-bottom-nav\s*\{[^}]*display:\s*grid/s);
-    assert.match(mobileBlock, /\.mobile-menu-toggle[^{]*\{[^}]*display:\s*none/s);
-    assert.match(mobileBlock, /\.nav-links[^{]*\{[^}]*display:\s*none/s);
-    assert.match(mobileBlock, /\.footer\s*\{[^}]*padding-bottom:\s*calc\([^)]*--bottom-nav-height/s);
+    const navLinksRule = css.match(/\.nav-links\s*\{([^}]*)\}/);
+    assert.ok(navLinksRule, '.nav-links base rule missing');
+    assert.match(navLinksRule[1], /display:\s*flex/);
+    assert.match(navLinksRule[1], /position:\s*fixed/);
+    assert.match(navLinksRule[1], /opacity:\s*0/);
+    assert.match(navLinksRule[1], /visibility:\s*hidden/);
 
-    const linkRule = css.match(/\.bottom-nav-link\s*\{([^}]*)\}/);
-    assert.ok(linkRule, '.bottom-nav-link rule missing');
-    assert.match(linkRule[1], /min-height:\s*var\(--bottom-nav-height\)/);
-    assert.match(linkRule[1], /font-size:\s*0\.6875rem/);
-    assert.match(css, /\.bottom-nav-link\[aria-current\]/);
-    assert.match(css, /\.bottom-nav-link\[aria-current\]\s+\.bottom-nav-icon/);
+    assert.match(css, /\.nav-links\.active\s*\{[^}]*opacity:\s*1/s);
+    assert.match(css, /\.nav-links\.active\s*\{[^}]*visibility:\s*visible/s);
+
+    const desktopBlock = css.match(/@media \(min-width: 1024px\)\s*\{[\s\S]*?\.mobile-menu-toggle\s*\{\s*display:\s*none;\s*\}/);
+    assert.ok(desktopBlock, 'desktop should hide the hamburger toggle');
 });
 
-test('script syncs bottom navigation active state while keeping no-js links functional', () => {
-    assert.match(js, /querySelectorAll\('\.mobile-bottom-nav \.bottom-nav-link'\)/);
-    assert.match(js, /bottomNavLinks/);
-    assert.match(js, /setAttribute\('aria-current', activeValue\)/);
-    for (const meta of ['index.html', '404.html', 'blog/index.html']) {
-        const source = readFileSync(join(root, meta), 'utf8');
-        assert.match(source, /name="viewport" content="width=device-width, initial-scale=1\.0, viewport-fit=cover"/, `${meta} should support safe-area insets`);
-    }
+test('script toggles the hamburger drawer and keeps scroll-spy active state', () => {
+    assert.doesNotMatch(js, /bottomNavLinks|bottom-nav-link/);
+    assert.match(js, /const mobileToggle = document\.getElementById\('mobileToggle'\)/);
+    assert.match(js, /const navLinks = document\.getElementById\('navLinks'\)/);
+    assert.match(js, /navLinks\.classList\.toggle\('active', isOpen\)/);
+    assert.match(js, /setAttribute\('aria-expanded', String\(isOpen\)\)/);
+    assert.match(js, /setAttribute\('aria-label', isOpen \? 'Close navigation menu' : 'Open navigation menu'\)/);
+    assert.match(js, /event\.key === 'Escape'/);
+    assert.match(js, /matchMedia\('\(min-width: 1024px\)'\)/);
+    assert.match(js, /setAttribute\('aria-current', link === currentPageLink \? 'page' : 'location'\)/);
 });
 
 const browserAvailable = Boolean(findChromium());
@@ -117,132 +89,177 @@ test.after(async () => {
 });
 
 const readMobileNav = `(() => {
-    const nav = document.querySelector('.mobile-bottom-nav');
-    const navStyle = nav ? getComputedStyle(nav) : null;
-    const navRect = nav ? nav.getBoundingClientRect() : null;
-    const links = [...document.querySelectorAll('.mobile-bottom-nav .bottom-nav-link')].map(link => {
-        const rect = link.getBoundingClientRect();
-        const style = getComputedStyle(link);
-        const label = link.querySelector('span:last-child');
-        const labelStyle = label ? getComputedStyle(label) : null;
-        return {
-            href: link.getAttribute('href'),
-            label: label ? label.textContent.trim() : '',
-            ariaCurrent: link.getAttribute('aria-current'),
-            display: style.display,
-            width: rect.width,
-            height: rect.height,
-            top: rect.top,
-            bottom: rect.bottom,
-            fontSize: labelStyle ? parseFloat(labelStyle.fontSize) : 0,
-            labelFits: label ? label.scrollWidth <= label.clientWidth + 1 : false,
-            hasIcon: Boolean(link.querySelector('svg'))
-        };
-    });
+    const bottomNav = document.querySelector('.mobile-bottom-nav');
     const hamburger = document.querySelector('.mobile-menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+    const navStyle = navLinks ? getComputedStyle(navLinks) : null;
+    const navRect = navLinks ? navLinks.getBoundingClientRect() : null;
+    const hamburgerRect = hamburger ? hamburger.getBoundingClientRect() : null;
+    const navbar = document.querySelector('.navbar');
+    const navbarRect = navbar ? navbar.getBoundingClientRect() : null;
     const theme = document.querySelector('.theme-toggle');
     const github = document.querySelector('.github-link');
     const footerBottom = document.querySelector('.footer-bottom');
     const footerBottomRect = footerBottom ? footerBottom.getBoundingClientRect() : null;
+    const links = [...document.querySelectorAll('.nav-links .nav-link')].map(link => {
+        const rect = link.getBoundingClientRect();
+        const style = getComputedStyle(link);
+        return {
+            href: link.getAttribute('href'),
+            label: link.textContent.trim(),
+            ariaCurrent: link.getAttribute('aria-current'),
+            display: style.display,
+            visibility: style.visibility,
+            opacity: parseFloat(style.opacity),
+            width: rect.width,
+            height: rect.height,
+            top: rect.top,
+            bottom: rect.bottom,
+            fits: link.scrollWidth <= link.clientWidth + 1
+        };
+    });
     return {
-        navPresent: Boolean(nav),
-        navDisplay: navStyle ? navStyle.display : 'missing',
-        navPosition: navStyle ? navStyle.position : '',
-        navBottom: navStyle ? navStyle.bottom : '',
-        navZ: navStyle ? Number(navStyle.zIndex) : 0,
-        navBackdrop: navStyle ? navStyle.backdropFilter : '',
-        navRect: navRect ? { top: navRect.top, bottom: navRect.bottom, left: navRect.left, right: navRect.right, width: navRect.width, height: navRect.height } : null,
-        links,
+        bottomNavPresent: Boolean(bottomNav),
         hamburgerDisplay: hamburger ? getComputedStyle(hamburger).display : 'missing',
+        hamburgerExpanded: hamburger ? hamburger.getAttribute('aria-expanded') : null,
+        hamburgerLabel: hamburger ? hamburger.getAttribute('aria-label') : null,
+        hamburgerSize: hamburgerRect ? { width: hamburgerRect.width, height: hamburgerRect.height } : null,
+        navLinksClass: navLinks ? navLinks.className : 'missing',
+        navLinksDisplay: navStyle ? navStyle.display : 'missing',
+        navLinksVisibility: navStyle ? navStyle.visibility : '',
+        navLinksOpacity: navStyle ? parseFloat(navStyle.opacity) : 0,
+        navLinksRect: navRect ? { top: navRect.top, bottom: navRect.bottom, left: navRect.left, right: navRect.right, width: navRect.width, height: navRect.height } : null,
+        links,
         themeDisplay: theme ? getComputedStyle(theme).display : 'missing',
         githubDisplay: github ? getComputedStyle(github).display : 'missing',
         themeSize: theme ? { width: theme.getBoundingClientRect().width, height: theme.getBoundingClientRect().height } : null,
         githubSize: github ? { width: github.getBoundingClientRect().width, height: github.getBoundingClientRect().height } : null,
+        navbarBottom: navbarRect ? navbarRect.bottom : 0,
         footerBottomBottom: footerBottomRect ? footerBottomRect.bottom : null,
-        navLinksDisplay: getComputedStyle(document.querySelector('.nav-links')).display,
+        activeElementId: document.activeElement ? document.activeElement.id : null,
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth,
         innerHeight
     };
 })()`;
 
-test('browser: mobile bottom navigation is fixed, accessible and does not cover footer content', { skip: skipReason }, async () => {
+async function pressKey(key, code, keyCode) {
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: keyCode, nativeVirtualKeyCode: keyCode });
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode, nativeVirtualKeyCode: keyCode });
+}
+
+test('browser: hamburger opens a full navigation drawer on phones', { skip: skipReason }, async () => {
     await browser.setViewport(390, 844);
     await browser.navigate(`${url}/`);
     let state = await browser.evaluate(readMobileNav);
-    assert.equal(state.navDisplay, 'grid');
-    assert.equal(state.navPosition, 'fixed');
-    assert.equal(state.navBottom, '0px');
-    assert.ok(state.navZ >= 1000, `bottom navigation z-index ${state.navZ} sits below page chrome`);
-    assert.match(state.navBackdrop, /blur/);
-    assert.ok(Math.abs(state.navRect.bottom - state.innerHeight) <= 1, 'bottom nav should sit at the bottom of the viewport');
-    assert.ok(state.navRect.height >= 60, 'bottom nav should be tall enough for touch targets');
-    assert.equal(state.links.length, 6);
-    for (const link of state.links) {
-        assert.equal(link.hasIcon, true, `${link.label} needs an icon`);
-        assert.ok(link.width >= 44, `${link.label} touch target too narrow: ${link.width}`);
-        assert.ok(link.height >= 44, `${link.label} touch target too short: ${link.height}`);
-        assert.ok(link.fontSize >= 10, `${link.label} label text too small: ${link.fontSize}px`);
-        assert.equal(link.labelFits, true, `${link.label} label clips`);
-    }
-    assert.equal(state.hamburgerDisplay, 'none', 'bottom nav replaces the mobile hamburger');
+
+    assert.equal(state.bottomNavPresent, false, 'bottom navigation should be removed');
+    assert.notEqual(state.hamburgerDisplay, 'none', 'hamburger should be visible on phones');
+    assert.equal(state.hamburgerExpanded, 'false');
+    assert.ok(state.hamburgerSize.width >= 40 && state.hamburgerSize.height >= 40, 'hamburger should be tappable');
+    assert.equal(state.navLinksVisibility, 'hidden', 'drawer should start hidden');
+    assert.equal(state.navLinksOpacity, 0);
     assert.notEqual(state.themeDisplay, 'none');
     assert.notEqual(state.githubDisplay, 'none');
     assert.ok(state.themeSize.width >= 40 && state.themeSize.height >= 40, 'theme control should stay tappable');
     assert.ok(state.githubSize.width >= 40 && state.githubSize.height >= 40, 'GitHub control should stay tappable');
+    assert.equal(state.links.length, 6);
     assert.ok(state.scrollWidth <= state.innerWidth + 1, `mobile overflow: ${state.scrollWidth} > ${state.innerWidth}`);
-    assert.equal(state.links.find(link => link.ariaCurrent)?.href, '/', 'Home should start active');
+
+    await browser.evaluate(`document.getElementById('mobileToggle').click()`);
+    await new Promise(resolve => setTimeout(resolve, 350));
+    state = await browser.evaluate(readMobileNav);
+    assert.equal(state.hamburgerExpanded, 'true');
+    assert.equal(state.hamburgerLabel, 'Close navigation menu');
+    assert.match(state.navLinksClass, /\bactive\b/);
+    assert.equal(state.navLinksVisibility, 'visible');
+    assert.equal(state.navLinksOpacity, 1);
+    assert.ok(state.navLinksRect.top >= state.navbarBottom - 1, 'drawer should open below the navbar');
+    assert.ok(state.navLinksRect.width <= state.innerWidth + 1, 'drawer should fit the viewport');
+    assert.deepEqual(state.links.map(link => link.label), ['Home', 'Services', 'Work', 'About', 'Blog', 'Contact']);
+    for (const link of state.links) {
+        assert.notEqual(link.visibility, 'hidden', `${link.label} should be visible when open`);
+        assert.ok(link.height >= 44, `${link.label} touch target too short: ${link.height}`);
+        assert.equal(link.fits, true, `${link.label} clips`);
+    }
+
+    await pressKey('Escape', 'Escape', 27);
+    await new Promise(resolve => setTimeout(resolve, 350));
+    state = await browser.evaluate(readMobileNav);
+    assert.equal(state.hamburgerExpanded, 'false');
+    assert.equal(state.hamburgerLabel, 'Open navigation menu');
+    assert.doesNotMatch(state.navLinksClass, /\bactive\b/);
+    assert.equal(state.navLinksVisibility, 'hidden');
+    assert.equal(state.activeElementId, 'mobileToggle', 'Escape should restore focus to the hamburger');
+
+    await browser.evaluate(`document.getElementById('mobileToggle').click()`);
+    await new Promise(resolve => setTimeout(resolve, 100));
+    await browser.evaluate(`document.querySelector('.nav-links .nav-link[href="#work"]').click()`);
+    await new Promise(resolve => setTimeout(resolve, 350));
+    state = await browser.evaluate(readMobileNav);
+    assert.equal(state.hamburgerExpanded, 'false', 'choosing a destination should close the drawer');
+    assert.doesNotMatch(state.navLinksClass, /\bactive\b/);
 
     await browser.evaluate(`(() => {
         const target = document.getElementById('work');
         window.scrollTo({ top: target.offsetTop + 24, behavior: 'instant' });
     })()`);
     await new Promise(resolve => setTimeout(resolve, 200));
-    state = await browser.evaluate(readMobileNav);
-    const activeWork = state.links.find(link => link.ariaCurrent);
-    assert.equal(activeWork?.href, '#work', 'scroll spy should highlight the current section');
-    assert.match(activeWork.ariaCurrent, /page|location/);
-
-    await browser.evaluate(`window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
-    await new Promise(resolve => setTimeout(resolve, 200));
-    state = await browser.evaluate(readMobileNav);
-    assert.equal(state.links.find(link => link.ariaCurrent)?.href, '#contact', 'Contact should be active at the bottom');
-    assert.ok(state.footerBottomBottom <= state.navRect.top + 1, `footer copyright ${state.footerBottomBottom.toFixed(1)} sits under bottom nav top ${state.navRect.top.toFixed(1)}`);
+    state = await browser.evaluate(`(() => {
+        const active = document.querySelector('.nav-links .nav-link[aria-current]');
+        return {
+            href: active ? active.getAttribute('href') : null,
+            value: active ? active.getAttribute('aria-current') : null
+        };
+    })()`);
+    assert.equal(state.href, '#work', 'scroll spy should mark the current section');
+    assert.match(state.value, /page|location/);
 });
 
-test('browser: bottom navigation stays readable and overflow-free at 320px', { skip: skipReason }, async () => {
+test('browser: hamburger drawer stays readable and overflow-free at 320px', { skip: skipReason }, async () => {
     await browser.setViewport(320, 720);
     await browser.navigate(`${url}/`);
+    await browser.evaluate(`document.getElementById('mobileToggle').click()`);
+    await new Promise(resolve => setTimeout(resolve, 350));
     const state = await browser.evaluate(readMobileNav);
-    assert.equal(state.navDisplay, 'grid');
+    assert.notEqual(state.hamburgerDisplay, 'none');
+    assert.equal(state.navLinksVisibility, 'visible');
     assert.ok(state.scrollWidth <= state.innerWidth + 1, `320px overflow: ${state.scrollWidth} > ${state.innerWidth}`);
     for (const link of state.links) {
         assert.ok(link.width >= 44, `${link.label} too narrow at 320px: ${link.width}`);
-        assert.ok(link.labelFits, `${link.label} clips at 320px`);
+        assert.ok(link.height >= 44, `${link.label} too short at 320px: ${link.height}`);
+        assert.equal(link.fits, true, `${link.label} clips at 320px`);
     }
 });
 
-test('browser: blog page uses the bottom navigation and marks Blog active', { skip: skipReason }, async () => {
+test('browser: blog page uses the hamburger drawer and marks Blog active', { skip: skipReason }, async () => {
     await browser.setViewport(390, 844);
     await browser.navigate(`${url}/blog/index.html`);
-    const state = await browser.evaluate(readMobileNav);
-    assert.equal(state.navDisplay, 'grid');
-    assert.equal(state.hamburgerDisplay, 'none');
-    assert.equal(state.links.find(link => link.ariaCurrent)?.href, '/blog');
+    let state = await browser.evaluate(readMobileNav);
+    assert.equal(state.bottomNavPresent, false);
+    assert.notEqual(state.hamburgerDisplay, 'none');
+    await browser.evaluate(`document.getElementById('mobileToggle').click()`);
+    await new Promise(resolve => setTimeout(resolve, 350));
+    state = await browser.evaluate(readMobileNav);
     assert.equal(state.links.find(link => link.label === 'Work')?.href, '/#work');
+    assert.equal(state.links.find(link => link.ariaCurrent)?.href, '/blog');
+    assert.equal(state.links.find(link => link.ariaCurrent)?.label, 'Blog');
 });
 
-test('browser: bottom navigation is hidden on tablet and desktop', { skip: skipReason }, async () => {
+test('browser: hamburger drawer is hidden on desktop while tablet keeps it', { skip: skipReason }, async () => {
     await browser.setViewport(768, 900);
     await browser.navigate(`${url}/`);
     let state = await browser.evaluate(readMobileNav);
-    assert.equal(state.navDisplay, 'none', 'tablet keeps the hamburger layout');
-    assert.notEqual(state.hamburgerDisplay, 'none');
+    assert.equal(state.bottomNavPresent, false);
+    assert.notEqual(state.hamburgerDisplay, 'none', 'tablet keeps the hamburger layout');
+    assert.equal(state.navLinksVisibility, 'hidden');
 
     await browser.setViewport(1440, 900);
     await browser.navigate(`${url}/`);
     state = await browser.evaluate(readMobileNav);
-    assert.equal(state.navDisplay, 'none');
+    assert.equal(state.bottomNavPresent, false);
     assert.equal(state.hamburgerDisplay, 'none');
     assert.equal(state.navLinksDisplay, 'flex');
+    assert.equal(state.navLinksVisibility, 'visible');
+    assert.equal(state.navLinksOpacity, 1);
 });
