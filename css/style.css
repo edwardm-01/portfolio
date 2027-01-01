@@ -3671,11 +3671,12 @@ html.portrait-lightbox-open body {
     }
 }
 
-/* Mobile projects: stacked, fully visible case-file cards */
-@media (max-width: 767px) {
+/* Mobile and tablet projects: stacked, fully visible case-file cards */
+@media (max-width: 1023px) {
     .projects-grid {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
         gap: 1.25rem;
         padding: 1.5rem 0 0.5rem;
         overflow: visible;
@@ -3687,6 +3688,7 @@ html.portrait-lightbox-open body {
     .projects-grid .project-card:nth-child(n) {
         flex: none;
         width: 100%;
+        max-width: 42rem;
         margin-inline-start: 0;
         rotate: none;
         border-radius: 1.5rem;

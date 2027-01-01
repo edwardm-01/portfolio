@@ -29,13 +29,15 @@ function cssBlocks(source, headerPattern) {
     return blocks;
 }
 
-test('mobile project styles switch the fanned deck to a stacked, fully visible case-file layout', () => {
-    const mobileBlock = cssBlocks(css, '@media \\(max-width: 767px\\)')
+test('mobile and tablet project styles switch the fanned deck to a stacked, fully visible case-file layout', () => {
+    const mobileBlock = cssBlocks(css, '@media \\(max-width: 1023px\\)')
         .find(block => /\.projects-grid\s*\{/.test(block) && /\.project-card::after/.test(block));
-    assert.ok(mobileBlock, 'mobile project redesign block missing');
+    assert.ok(mobileBlock, 'mobile/tablet project redesign block missing');
 
     assert.match(mobileBlock, /\.projects-grid\s*\{[^}]*display:\s*grid/s);
     assert.match(mobileBlock, /\.projects-grid\s*\{[^}]*grid-template-columns:\s*(?:minmax\(0,\s*1fr\)|1fr)/s);
+    assert.match(mobileBlock, /\.projects-grid\s*\{[^}]*justify-items:\s*center/s);
+    assert.match(mobileBlock, /\.projects-grid \.project-card[^{]*\{[^}]*max-width:\s*42rem/s);
     assert.match(mobileBlock, /\.projects-grid\s*\{[^}]*(?:overflow:\s*visible|overflow-x:\s*visible)/s);
     assert.match(mobileBlock, /\.project-card::after\s*\{[^}]*scaleX\(1\)/s);
     assert.match(mobileBlock, /\.project-card--interactive \.project-media\s*\{[^}]*position:\s*(?:relative|static)/s);
@@ -210,20 +212,58 @@ test('browser: blueprint projects stack cleanly and remain tappable at 320px', {
     }
 });
 
-test('browser: desktop keeps the horizontal fanned project deck at 1440px', { skip: skipReason }, async () => {
-    await browser.setViewport(1440, 900);
-    await browser.navigate(`${url}/`);
-    const state = await browser.evaluate(readProjects);
+test('browser: projects stack centered and fully readable on 768px tablets', { skip: skipReason }, async () => {
+    for (const [width, height] of [[768, 1024], [1023, 900]]) {
+        await browser.setViewport(width, height);
+        await browser.navigate(`${url}/`);
+        const state = await browser.evaluate(readProjects);
+        const containerCenter = (state.containerLeft + state.containerRight) / 2;
 
-    assert.equal(state.display, 'flex');
-    assert.equal(state.overflowX, 'auto');
-    assert.equal(state.cards.length, 3);
-    assert.ok(state.cards[0].width < state.gridWidth * 0.45, 'desktop cards should stay compact inside the horizontal deck');
-    assert.notEqual(state.cards[1].rotate, 'none', 'desktop fanned rotation should remain');
-    assert.notEqual(state.cards[1].mediaPosition, 'relative', 'desktop must not receive the mobile media override');
-    if (state.hoverHover) {
-        assert.equal(state.cards[1].mediaPosition, 'absolute', 'desktop interactive media should retain its overlay treatment');
-    } else {
-        assert.equal(state.cards[1].mediaPosition, 'static', 'non-hover desktop should keep the base media flow');
+        assert.equal(state.display, 'grid', `${width}px should use stacked cards`);
+        assert.equal(state.overflowX, 'visible', `${width}px projects should not scroll horizontally`);
+        assert.equal(state.cards.length, 3);
+        assert.equal(state.madeVisible, true, `${width}px all project content should be visible`);
+        assert.ok(state.scrollWidth <= state.innerWidth + 1, `${width}px page overflow: ${state.scrollWidth} > ${state.innerWidth}`);
+        assert.ok(state.gridScrollWidth <= state.gridClientWidth + 1, `${width}px projects grid should not scroll horizontally`);
+
+        state.cards.forEach((card, index) => {
+            assert.ok(card.left >= state.containerLeft - 1 && card.right <= state.containerRight + 1, `${width}px card ${index + 1} escapes the container`);
+            assert.ok(card.width <= 42 * 16 + 1, `${width}px card ${index + 1} should cap at a comfortable reading width`);
+            assert.ok(Math.abs((card.left + card.right) / 2 - containerCenter) <= 2, `${width}px card ${index + 1} should be centered`);
+            assert.equal(card.rotate, 'none', `${width}px card ${index + 1} should not be rotated`);
+            assert.equal(card.marginInlineStart, 0, `${width}px card ${index + 1} should not overlap the previous card`);
+            assert.equal(card.mediaPosition, 'relative', `${width}px card ${index + 1} media should stay in flow`);
+            assert.equal(card.bodyPosition, 'relative', `${width}px card ${index + 1} body should stay in flow`);
+            assert.ok(card.ctaHeight >= 44, `${width}px card ${index + 1} CTA is too short`);
+            assert.ok(card.summaryHeight >= 44, `${width}px card ${index + 1} summary is too short`);
+            assert.ok(card.ctaWidth >= card.bodyInnerWidth - 2, `${width}px card ${index + 1} CTA should span the body width`);
+            assert.ok(card.blueprintNodes.every(node => node.left >= card.blueprintPanel.left - 1 && node.right <= card.blueprintPanel.right + 1), `${width}px blueprint nodes escape their panel ${index + 1}`);
+            for (let i = 1; i < card.blueprintNodes.length; i++) {
+                assert.ok(card.blueprintNodes[i].top >= card.blueprintNodes[i - 1].bottom, `${width}px blueprint nodes should stack vertically in card ${index + 1}`);
+            }
+            if (index > 0) {
+                assert.ok(card.top >= state.cards[index - 1].bottom, `${width}px card ${index + 1} overlaps card ${index}`);
+            }
+        });
+    }
+});
+
+test('browser: desktop keeps the horizontal fanned project deck from 1024px', { skip: skipReason }, async () => {
+    for (const [width, height] of [[1024, 900], [1440, 900]]) {
+        await browser.setViewport(width, height);
+        await browser.navigate(`${url}/`);
+        const state = await browser.evaluate(readProjects);
+
+        assert.equal(state.display, 'flex', `${width}px should use the horizontal deck`);
+        assert.equal(state.overflowX, 'auto', `${width}px should allow horizontal deck scrolling`);
+        assert.equal(state.cards.length, 3);
+        assert.ok(state.cards[0].width < state.gridWidth * 0.45, `${width}px desktop cards should stay compact inside the horizontal deck`);
+        assert.notEqual(state.cards[1].rotate, 'none', `${width}px desktop fanned rotation should remain`);
+        assert.notEqual(state.cards[1].mediaPosition, 'relative', `${width}px desktop must not receive the mobile media override`);
+        if (state.hoverHover) {
+            assert.equal(state.cards[1].mediaPosition, 'absolute', `${width}px desktop interactive media should retain its overlay treatment`);
+        } else {
+            assert.equal(state.cards[1].mediaPosition, 'static', `${width}px non-hover desktop should keep the base media flow`);
+        }
     }
 });
