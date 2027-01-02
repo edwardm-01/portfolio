@@ -63,6 +63,11 @@ test('hero uses the approved warm premium dashboard composition', () => {
     assert.match(hero, /Workflow automated/);
     assert.match(hero, /Network healthy/);
     assert.match(hero, /Support resolved/);
+    assert.match(hero, /class="hero-mini-panel-label">Business growth</);
+    assert.match(hero, /class="hero-mini-panel-value">Growing revenue</);
+    assert.match(hero, /class="hero-mini-panel-label">Business impact</);
+    assert.match(hero, /More enquiries[\s\S]*?Lower running costs[\s\S]*?Faster turnaround/);
+    assert.doesNotMatch(hero, /This week|Clearer workflow|>Focus<|Website enquiries|Manual tasks reduced|Systems documented/);
     assert.doesNotMatch(hero, /hero-orb|hero-aurora|hero-signal-map|hero-dot-pattern|hero-horizon-glow|hero-gradient-layer/);
 });
 
