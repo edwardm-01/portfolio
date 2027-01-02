@@ -1,0 +1,19 @@
+/* Responsive overrides for the warm premium hero/nav refresh.
+   Kept separate per Stage 2 plan; main layout rules remain in style.css. */
+
+@media (max-width: 1023px) {
+    .nav-cta-desktop { display: none !important; }
+}
+
+@media (min-width: 1024px) {
+    .nav-cta-desktop { display: inline-flex; }
+}
+
+@media (max-width: 767px) {
+    .hero-visual { display: none; }
+    .hero-float { display: none; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .hero-visual { min-height: 360px; }
+}

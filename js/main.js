@@ -3,153 +3,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let prefersReducedMotion = reducedMotionQuery.matches;
-    const arcApi = window.ServicesArc || {};
 
-    const servicesArc = document.querySelector('.services-arc');
-    const arcStage = servicesArc ? servicesArc.querySelector('.services-arc-stage') : null;
-    const arcCards = servicesArc ? [...servicesArc.querySelectorAll('.service-card')] : [];
-    const servicesArcStatus = servicesArc ? servicesArc.querySelector('.services-arc-status') : null;
-    const arcGuide = servicesArc ? servicesArc.querySelector('.services-arc-guide') : null;
-    let arcGuidePath = arcGuide ? arcGuide.querySelector('path') : null;
-    if (arcGuide && !arcGuidePath) {
-        arcGuidePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        arcGuide.appendChild(arcGuidePath);
-    }
-    const arcMedia = window.matchMedia('(min-width: 900px)');
-    const arcCardTitles = arcCards.map(card => {
-        const heading = card.querySelector('h3');
-        return heading ? heading.textContent.trim() : card.id;
-    });
-    let arcFocusIndex = Math.floor((arcCards.length - 1) / 2);
-    let arcFrame = null;
-    let arcLastLayout = null;
-    let arcLastGeometry = null;
-    let arcHasRendered = false;
-    let arcLastAnnouncedFocus = null;
-
-    function getLayoutDocumentTop(element) {
-        let top = 0;
-        let node = element;
-        while (node) {
-            top += node.offsetTop;
-            node = node.offsetParent;
-        }
-        return top;
-    }
-
-    function clearArcState() {
-        arcCards.forEach(card => {
-            ['--arc-x', '--arc-y', '--arc-rot', '--arc-z'].forEach(prop => card.style.removeProperty(prop));
-            card.classList.remove('is-active');
-            card.removeAttribute('aria-current');
-        });
-        if (arcStage) arcStage.style.removeProperty('height');
-        if (arcGuide) arcGuide.removeAttribute('viewBox');
-        if (arcGuidePath) arcGuidePath.setAttribute('d', '');
-        if (servicesArcStatus) servicesArcStatus.textContent = '';
-        arcLastLayout = null;
-        arcLastGeometry = null;
-    }
-
-    function renderServicesArc() {
-        if (!servicesArc || !arcStage || !arcCards.length) return;
-        if (!arcApi.computeArcLayout || !arcApi.solveArcGeometry || !arcApi.buildGuidePath) return;
-
-        if (!arcMedia.matches) {
-            clearArcState();
-            return;
-        }
-
-        // Layout reads: gather every measurement before any style write.
-        const stageWidth = arcStage.clientWidth;
-        const cardWidths = arcCards.map(card => card.offsetWidth);
-        const cardHeights = arcCards.map(card => card.offsetHeight);
-        const cardWidth = Math.max(...cardWidths);
-        const cardHeight = Math.max(...cardHeights);
-
-        const geometry = arcApi.solveArcGeometry({
-            count: arcCards.length,
-            stageWidth,
-            cardWidth,
-            cardHeight
-        });
-        const layout = arcApi.computeArcLayout(arcCards.length, {
-            radius: geometry.radius,
-            stepDeg: geometry.stepDeg,
-            glideFactor: geometry.glideFactor,
-            rotationFactor: geometry.rotationFactor,
-            focusIndex: arcFocusIndex
-        });
-        const stageHeight = Math.ceil(geometry.bounds.maxY + 20);
-        const guidePath = arcApi.buildGuidePath({
-            stageWidth,
-            cardHeight,
-            radius: geometry.radius,
-            stepDeg: geometry.stepDeg,
-            glideFactor: geometry.glideFactor,
-            focusIndex: arcFocusIndex,
-            count: arcCards.length,
-            offsetY: geometry.offsetY
-        });
-        const statusText = `Focused service: ${arcCardTitles[arcFocusIndex]}`;
-
-        // Writes.
-        arcCards.forEach((card, index) => {
-            const slot = layout[index];
-            card.style.setProperty('--arc-x', `${slot.x.toFixed(2)}px`);
-            card.style.setProperty('--arc-y', `${(slot.y + geometry.offsetY).toFixed(2)}px`);
-            card.style.setProperty('--arc-rot', `${slot.rotation.toFixed(2)}deg`);
-            card.style.setProperty('--arc-z', String(10 - Math.abs(index - arcFocusIndex)));
-            card.classList.toggle('is-active', index === arcFocusIndex);
-            if (index === arcFocusIndex) {
-                card.setAttribute('aria-current', 'true');
-            } else {
-                card.removeAttribute('aria-current');
-            }
-        });
-        arcStage.style.height = `${stageHeight}px`;
-        if (arcGuide) {
-            arcGuide.setAttribute('viewBox', `0 0 ${stageWidth} ${stageHeight}`);
-        }
-        if (arcGuidePath) {
-            arcGuidePath.setAttribute('d', guidePath);
-        }
-        if (servicesArcStatus && arcHasRendered && arcFocusIndex !== arcLastAnnouncedFocus
-            && servicesArcStatus.textContent !== statusText) {
-            servicesArcStatus.textContent = statusText;
-        }
-        arcLastAnnouncedFocus = arcFocusIndex;
-        arcHasRendered = true;
-        arcLastLayout = layout;
-        arcLastGeometry = geometry;
-    }
-
-    function scheduleServicesArcRender() {
-        if (arcFrame !== null) return;
-        arcFrame = window.requestAnimationFrame(() => {
-            arcFrame = null;
-            renderServicesArc();
-        });
-    }
-
-    function setServicesArcFocus(index) {
-        if (!arcCards.length) return;
-        arcFocusIndex = ((index % arcCards.length) + arcCards.length) % arcCards.length;
-        renderServicesArc();
-    }
-
-    function moveServicesArcFocus(delta) {
-        if (!arcCards.length) return;
-        const nextIndex = ((arcFocusIndex + delta) % arcCards.length + arcCards.length) % arcCards.length;
-        setServicesArcFocus(nextIndex);
-        arcCards[nextIndex].focus({ preventScroll: true });
-    }
+    // Footer current year
     const currentYear = document.getElementById('currentYear');
     if (currentYear) {
         currentYear.textContent = new Date().getFullYear();
     }
 
-    // Safe localStorage helpers
+    // Safe localStorage helpers for theme persistence
     function readStoredTheme() {
         try {
             return localStorage.getItem('theme');
@@ -166,7 +27,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Theme toggle
+    // Theme toggle (initial data-theme is set early by /js/theme-init.js)
     const themeToggle = document.getElementById('themeToggle');
     const themeIcon = themeToggle ? themeToggle.querySelector('i') : null;
     const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -174,13 +35,10 @@ document.addEventListener('DOMContentLoaded', function () {
     function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
         if (metaTheme) {
-            metaTheme.setAttribute('content', theme === 'dark' ? '#0f172a' : '#ffffff');
+            metaTheme.setAttribute('content', theme === 'dark' ? '#1A120D' : '#FFF8EF');
         }
         if (themeToggle) {
-            themeToggle.setAttribute(
-                'aria-label',
-                theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
-            );
+            themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
         }
         if (themeIcon) {
             themeIcon.classList.toggle('fa-sun', theme === 'dark');
@@ -188,18 +46,23 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    applyTheme(readStoredTheme() === 'dark' ? 'dark' : 'light');
-
     if (themeToggle) {
+        const initialTheme = readStoredTheme() === 'dark' || document.documentElement.getAttribute('data-theme') === 'dark'
+            ? 'dark'
+            : 'light';
+        applyTheme(initialTheme);
+
         themeToggle.addEventListener('click', function () {
             const currentTheme = document.documentElement.getAttribute('data-theme');
-            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            applyTheme(newTheme);
-            storeTheme(newTheme);
+            const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            applyTheme(nextTheme);
+            storeTheme(nextTheme);
         });
     }
 
-    // Mobile menu toggle (paired with animated CSS 3-line hamburger & drawer)
+    const navbar = document.querySelector('.navbar');
+
+    // Mobile menu toggle (paired with animated 3-line hamburger & drawer)
     const mobileToggle = document.getElementById('mobileToggle');
     const navLinks = document.getElementById('navLinks');
 
@@ -227,15 +90,16 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        desktopNav.addEventListener('change', function (event) {
+        const onDesktopNavChange = function (event) {
             if (event.matches && mobileToggle.getAttribute('aria-expanded') === 'true') {
                 setMenuOpen(false);
             }
-        });
+        };
+        if (desktopNav.addEventListener) desktopNav.addEventListener('change', onDesktopNavChange);
+        else if (desktopNav.addListener) desktopNav.addListener(onDesktopNavChange);
     }
 
-    // Unified rAF-throttled scroll handler: navbar state + active section
-    const navbar = document.querySelector('.navbar');
+    // Unified rAF-throttled scroll handler: navbar state, scroll progress & active section
     const scrollProgress = document.querySelector('.scroll-progress');
     const navItems = [...document.querySelectorAll('.nav-links .nav-link')];
 
@@ -281,7 +145,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function updateOnScroll() {
         const scrollY = window.scrollY;
         if (navbar) {
-            navbar.classList.toggle('scrolled', scrollY > 24);
+            navbar.classList.toggle('scrolled', scrollY > 8);
         }
 
         const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
@@ -326,50 +190,189 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('hashchange', scheduleScrollUpdate);
     updateOnScroll();
 
-    // Smooth scroll for same-page anchor links
+    // Stage 4: hero rotating word (accessible, reduced-motion safe)
+    const heroRotator = document.querySelector('.hero-rotator');
+    if (heroRotator) {
+        const words = (heroRotator.dataset.rotate || '').split(',').map(s => s.trim()).filter(Boolean);
+        let rotatorIndex = 0;
+        let rotatorTimer = null;
+        const setWord = (index, animate) => {
+            if (!words.length) return;
+            rotatorIndex = index % words.length;
+            if (!animate || prefersReducedMotion) {
+                heroRotator.classList.remove('is-swapping');
+                heroRotator.textContent = words[rotatorIndex];
+                return;
+            }
+            heroRotator.classList.add('is-swapping');
+            window.setTimeout(() => {
+                heroRotator.textContent = words[rotatorIndex];
+                heroRotator.classList.remove('is-swapping');
+            }, 220);
+        };
+        const stopRotator = () => { if (rotatorTimer) { window.clearInterval(rotatorTimer); rotatorTimer = null; } };
+        const startRotator = () => {
+            stopRotator();
+            if (prefersReducedMotion || words.length < 2) return;
+            rotatorTimer = window.setInterval(() => setWord(rotatorIndex + 1, true), 2400);
+        };
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopRotator(); else startRotator();
+        });
+        // initial
+        setWord(0, false);
+        startRotator();
+        // update on reduced-motion change
+        const onMotionChange = (event) => {
+            prefersReducedMotion = event.matches;
+            if (prefersReducedMotion) { stopRotator(); setWord(0, false); }
+            else { startRotator(); }
+        };
+        if (reducedMotionQuery.addEventListener) reducedMotionQuery.addEventListener('change', onMotionChange);
+        else if (reducedMotionQuery.addListener) reducedMotionQuery.addListener(onMotionChange);
+    }
+
+    if (!heroRotator) {
+        const syncMotionPreference = (event) => { prefersReducedMotion = event.matches; };
+        if (reducedMotionQuery.addEventListener) reducedMotionQuery.addEventListener('change', syncMotionPreference);
+        else if (reducedMotionQuery.addListener) reducedMotionQuery.addListener(syncMotionPreference);
+    }
+
+    // Services split (desktop tabs + detail panel, mobile accordion)
+    let activateServiceById = null;
+    const servicesSplit = document.querySelector('[data-services]');
+    if (servicesSplit) {
+        const tabs = [...servicesSplit.querySelectorAll('.service-tab[role="tab"]')];
+        const panels = [...servicesSplit.querySelectorAll('.service-panel[role="tabpanel"]')];
+        const mobileMq = window.matchMedia('(max-width: 1023px)');
+
+        function setActiveService(targetId, options = {}) {
+            const { focusTab = false, updateHash = false } = options;
+            const safeId = panels.some(p => p.id === targetId) ? targetId : (panels[0] && panels[0].id);
+            if (!safeId) return;
+
+            tabs.forEach((tab) => {
+                const active = tab.dataset.serviceTarget === safeId;
+                tab.classList.toggle('is-active', active);
+                tab.setAttribute('aria-selected', active ? 'true' : 'false');
+                tab.setAttribute('tabindex', active ? '0' : '-1');
+                tab.setAttribute('aria-expanded', active ? 'true' : 'false');
+                const item = tab.closest('[data-service-item]');
+                if (item) item.classList.toggle('is-active', active);
+                if (active && focusTab) tab.focus();
+            });
+
+            panels.forEach(panel => {
+                const active = panel.id === safeId;
+                panel.classList.toggle('is-active', active);
+                panel.hidden = !active;
+                panel.setAttribute('aria-hidden', active ? 'false' : 'true');
+            });
+
+            if (updateHash) {
+                history.replaceState(null, '', '#' + safeId);
+            }
+        }
+
+        activateServiceById = (targetId) => setActiveService(targetId);
+
+        function syncFromHash() {
+            const id = window.location.hash.replace('#', '');
+            const match = panels.find(p => p.id === id);
+            if (match) {
+                setActiveService(match.id);
+                return;
+            }
+            const hasVisibleActivePanel = panels.some(p => p.classList.contains('is-active') && !p.hidden);
+            if (!hasVisibleActivePanel) {
+                setActiveService(panels[0] ? panels[0].id : '');
+            }
+        }
+
+        tabs.forEach((tab, index) => {
+            tab.addEventListener('click', () => {
+                setActiveService(tab.dataset.serviceTarget);
+            });
+
+            tab.addEventListener('keydown', (event) => {
+                const { key } = event;
+                if (mobileMq.matches) {
+                    // Accordion: Enter/Space selects, arrow keys move focus between headers
+                    if (key === 'Enter' || key === ' ') {
+                        event.preventDefault();
+                        setActiveService(tab.dataset.serviceTarget, { focusTab: true });
+                    }
+                    if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Home' || key === 'End') {
+                        event.preventDefault();
+                        let next = index;
+                        if (key === 'ArrowDown') next = (index + 1) % tabs.length;
+                        if (key === 'ArrowUp') next = (index - 1 + tabs.length) % tabs.length;
+                        if (key === 'Home') next = 0;
+                        if (key === 'End') next = tabs.length - 1;
+                        tabs[next].focus();
+                    }
+                    return;
+                }
+                if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', ' '].includes(key)) return;
+                if (key === 'Enter' || key === ' ') {
+                    event.preventDefault();
+                    setActiveService(tab.dataset.serviceTarget, { focusTab: true });
+                    return;
+                }
+                event.preventDefault();
+                let next = index;
+                if (key === 'ArrowDown') next = (index + 1) % tabs.length;
+                if (key === 'ArrowUp') next = (index - 1 + tabs.length) % tabs.length;
+                if (key === 'Home') next = 0;
+                if (key === 'End') next = tabs.length - 1;
+                setActiveService(tabs[next].dataset.serviceTarget, { focusTab: true });
+            });
+        });
+
+        window.addEventListener('hashchange', syncFromHash);
+        const onMqChange = () => {
+            const current = tabs.find(t => t.classList.contains('is-active')) || tabs[0];
+            setActiveService(current ? current.dataset.serviceTarget : (panels[0] && panels[0].id));
+        };
+        if (mobileMq.addEventListener) mobileMq.addEventListener('change', onMqChange);
+        else if (mobileMq.addListener) mobileMq.addListener(onMqChange);
+
+        syncFromHash();
+    }
+
+    // Smooth scroll for same-page anchor links (integrates with service panels)
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (event) {
             const targetSelector = this.getAttribute('href');
             if (!targetSelector || targetSelector === '#') return;
 
-            const target = document.querySelector(targetSelector);
+            let target = null;
+            try {
+                target = document.querySelector(targetSelector);
+            } catch (error) {
+                return;
+            }
             if (!target) return;
 
-            const isServiceCard = target.id.startsWith('service-') && arcCards.includes(target);
-            if (isServiceCard) {
-                const cardIndex = arcCards.indexOf(target);
-                setServicesArcFocus(cardIndex);
-            }
-
             event.preventDefault();
-            const navOffset = navbar ? navbar.offsetHeight + 12 : 0;
-            let targetTop = target.getBoundingClientRect().top + window.scrollY - navOffset;
 
-            if (isServiceCard && arcMedia.matches && arcLastGeometry && arcLastLayout && arcApi.getArcCardBounds) {
-                const cardIndex = arcCards.indexOf(target);
-                const slot = arcLastLayout[cardIndex];
-                const bounds = arcApi.getArcCardBounds(
-                    { ...slot, y: slot.y + arcLastGeometry.offsetY },
-                    {
-                        cardWidth: target.offsetWidth,
-                        cardHeight: target.offsetHeight,
-                        rotation: 0,
-                        state: 'active'
-                    }
-                );
-                const stageTop = getLayoutDocumentTop(arcStage);
-                targetTop = stageTop + bounds.top - navOffset;
+            const isServicePanel = target.classList.contains('service-panel');
+            if (isServicePanel && activateServiceById) {
+                activateServiceById(target.id);
             }
 
-            if (isServiceCard) {
+            const navOffset = navbar ? navbar.offsetHeight + 16 : 0;
+            const targetTop = target.getBoundingClientRect().top + window.scrollY - navOffset;
+
+            if (isServicePanel) {
                 target.focus({ preventScroll: true });
             }
 
+            history.pushState(null, '', targetSelector);
             window.scrollTo({
                 top: Math.max(0, targetTop),
                 behavior: prefersReducedMotion ? 'auto' : 'smooth'
             });
-            history.pushState(null, '', targetSelector);
         });
     });
 
@@ -486,121 +489,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Hero pointer spotlight
-    const hero = document.querySelector('.hero');
-    const heroSpotlight = document.querySelector('.hero-spotlight');
-    const heroPointerFine = window.matchMedia('(hover: hover) and (pointer: fine)');
-    let heroPointerFrame = null;
-    let heroPointerX = 0;
-    let heroPointerY = 0;
-
-    function clearHeroSpotlight() {
-        if (heroPointerFrame !== null) {
-            window.cancelAnimationFrame(heroPointerFrame);
-            heroPointerFrame = null;
-        }
-        if (!hero) return;
-        hero.classList.remove('has-pointer');
-        hero.style.removeProperty('--hero-pointer-x');
-        hero.style.removeProperty('--hero-pointer-y');
-    }
-
-    if (hero && heroSpotlight) {
-        function renderHeroSpotlight() {
-            heroPointerFrame = null;
-            if (!heroPointerFine.matches || prefersReducedMotion) {
-                clearHeroSpotlight();
-                return;
-            }
-            const rect = hero.getBoundingClientRect();
-            if (!rect.width || !rect.height) return;
-            const x = Math.min(100, Math.max(0, ((heroPointerX - rect.left) / rect.width) * 100));
-            const y = Math.min(100, Math.max(0, ((heroPointerY - rect.top) / rect.height) * 100));
-            hero.style.setProperty('--hero-pointer-x', `${x.toFixed(2)}%`);
-            hero.style.setProperty('--hero-pointer-y', `${y.toFixed(2)}%`);
-            hero.classList.add('has-pointer');
-        }
-
-        hero.addEventListener('pointermove', function (event) {
-            if (!heroPointerFine.matches || prefersReducedMotion) return;
-            heroPointerX = event.clientX;
-            heroPointerY = event.clientY;
-            if (heroPointerFrame === null) {
-                heroPointerFrame = window.requestAnimationFrame(renderHeroSpotlight);
-            }
-        });
-
-        hero.addEventListener('pointerleave', clearHeroSpotlight);
-    }
-
-    function handleReducedMotionChange(event) {
-        prefersReducedMotion = event.matches;
-        if (servicesArc) {
-            servicesArc.classList.toggle('is-instant', prefersReducedMotion);
-        }
-        if (prefersReducedMotion) {
-            clearHeroSpotlight();
-        }
-    }
-
-    if (typeof reducedMotionQuery.addEventListener === 'function') {
-        reducedMotionQuery.addEventListener('change', handleReducedMotionChange);
-    } else if (typeof reducedMotionQuery.addListener === 'function') {
-        reducedMotionQuery.addListener(handleReducedMotionChange);
-    }
-
-    if (servicesArc) {
-        servicesArc.classList.toggle('is-instant', prefersReducedMotion);
-
-        const arcPrev = servicesArc.querySelector('[data-arc-step="prev"]');
-        const arcNext = servicesArc.querySelector('[data-arc-step="next"]');
-
-        if (arcPrev) {
-            arcPrev.addEventListener('click', () => setServicesArcFocus(arcFocusIndex - 1));
-        }
-        if (arcNext) {
-            arcNext.addEventListener('click', () => setServicesArcFocus(arcFocusIndex + 1));
-        }
-
-        arcCards.forEach((card, index) => {
-            card.addEventListener('click', event => {
-                if (event.target.closest('a, button')) return;
-                setServicesArcFocus(index);
-            });
-        });
-
-        servicesArc.addEventListener('keydown', event => {
-            if (event.target.closest('a, button')) return;
-            if (event.key === 'ArrowLeft') {
-                event.preventDefault();
-                moveServicesArcFocus(-1);
-            } else if (event.key === 'ArrowRight') {
-                event.preventDefault();
-                moveServicesArcFocus(1);
-            } else if ((event.key === 'Enter' || event.key === ' ') && event.target.classList.contains('service-card')) {
-                event.preventDefault();
-                const index = arcCards.indexOf(event.target);
-                if (index !== -1) setServicesArcFocus(index);
-            }
-        });
-
-        window.addEventListener('resize', scheduleServicesArcRender, { passive: true });
-        window.addEventListener('load', renderServicesArc, { once: true });
-        if (typeof arcMedia.addEventListener === 'function') {
-            arcMedia.addEventListener('change', scheduleServicesArcRender);
-        }
-
-        renderServicesArc();
-
-        if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
-            document.fonts.ready.then(scheduleServicesArcRender);
-        }
-        if ('ResizeObserver' in window) {
-            const arcResizeObserver = new ResizeObserver(scheduleServicesArcRender);
-            arcCards.forEach(card => arcResizeObserver.observe(card));
-        }
-    }
-
+    // Business challenge diagnostic -> recommended service mapping (4 challenge cards)
     const CHALLENGE_SERVICES = [
         { href: '#service-websites', name: 'Business Websites & Online Presence' },
         { href: '#service-software', name: 'Custom Business Software' },
@@ -609,7 +498,6 @@ document.addEventListener('DOMContentLoaded', function () {
     ];
     const challengeSelects = [...document.querySelectorAll('.business-problem-select')];
     const challengePanel = document.getElementById('challenge-recommendation');
-    const challengePrompt = challengePanel ? challengePanel.querySelector('.challenge-prompt') : null;
     const challengeResult = challengePanel ? challengePanel.querySelector('.challenge-result') : null;
     const challengeName = document.getElementById('challenge-recommendation-name');
     const challengeLink = document.getElementById('challenge-recommendation-link');
@@ -630,10 +518,9 @@ document.addEventListener('DOMContentLoaded', function () {
             if (card) card.classList.toggle('is-selected', selected);
         });
 
-        if (!challengePanel || !challengePrompt || !challengeResult) return;
+        if (!challengePanel || !challengeResult) return;
         challengePanel.classList.toggle('is-active', challengeSelection !== null);
         if (challengeSelection === null) {
-            challengePrompt.hidden = false;
             challengeResult.hidden = true;
             return;
         }
@@ -641,7 +528,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!service) return;
         if (challengeName) challengeName.textContent = service.name;
         if (challengeLink) challengeLink.setAttribute('href', service.href);
-        challengePrompt.hidden = true;
         challengeResult.hidden = false;
     }
 

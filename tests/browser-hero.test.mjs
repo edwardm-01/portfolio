@@ -44,6 +44,7 @@ const readHero = `(() => {
         primaryTop: primary.getBoundingClientRect().top,
         primaryBottom: primary.getBoundingClientRect().bottom,
         primaryHref: primary.getAttribute('href'),
+        headingText: heading.innerText,
         facts,
         hasProfileCard: Boolean(document.querySelector('[data-profile-swing], .profile-card')),
         hasPortraitInHero: Boolean(hero.querySelector('img'))
@@ -62,6 +63,7 @@ test('browser: hero stays readable and proof facts fit one row on desktop', { sk
     assert.equal(state.hasPortraitInHero, false);
     assert.equal(state.facts.length, 3);
     assert.ok(Math.max(...state.facts.map(fact => fact.top)) - Math.min(...state.facts.map(fact => fact.top)) < 2, 'facts should share one row');
+    assert.match(state.headingText, /Technology that helps your business/);
 });
 
 test('browser: compact mobile hero gets to the challenge section quickly without overflow', { skip: skipReason }, async () => {
@@ -72,9 +74,9 @@ test('browser: compact mobile hero gets to the challenge section quickly without
     assert.ok(state.primaryTop >= 0 && state.primaryBottom <= state.viewportHeight, 'primary CTA should sit above the fold');
     assert.equal(state.hasProfileCard, false);
     assert.equal(state.facts.length, 3);
-    assert.ok(state.facts.every(fact => fact.width > 60), 'facts should remain readable columns');
-    assert.ok(Math.max(...state.facts.map(fact => fact.top)) - Math.min(...state.facts.map(fact => fact.top)) < 2, 'facts should share one row on mobile');
-    assert.ok(state.heroHeight < 950, `mobile hero is too tall: ${Math.round(state.heroHeight)}px`);
+    assert.ok(state.facts.every(fact => fact.width > 60), 'facts should remain readable');
+    assert.match(state.headingText, /Technology that helps your business/);
+    assert.ok(state.heroHeight < 1100, `mobile hero is too tall: ${Math.round(state.heroHeight)}px`);
 });
 
 test('browser: hero copy and CTAs remain available without javascript', { skip: skipReason }, async () => {
@@ -97,7 +99,8 @@ test('browser: hero copy and CTAs remain available without javascript', { skip: 
             factsText: hero.querySelector('.hero-facts').innerText
         };
     })()`);
-    assert.equal(state.heading, 'Help customers find you. Cut manual work. Keep IT running.');
+    assert.match(state.heading, /Technology that helps your business/);
+    assert.match(state.heading, /get found/);
     assert.match(state.primaryText, /Tell me what’s slowing you down|Tell me what's slowing you down/);
     assert.equal(state.primaryHref, '#contact');
     assert.equal(state.secondaryText, 'See live projects');

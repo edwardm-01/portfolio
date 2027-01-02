@@ -181,9 +181,34 @@ export async function launchBrowser() {
     }
 
     async function navigate(url) {
-        const loaded = waitForEvent('Page.loadEventFired');
-        await send('Page.navigate', { url });
-        await loaded;
+        let unsubscribe = () => {};
+        let timer = null;
+        const loaded = new Promise(resolve => {
+            unsubscribe = on('Page.loadEventFired', () => {
+                clearTimeout(timer);
+                unsubscribe();
+                resolve();
+            });
+            timer = setTimeout(() => {
+                unsubscribe();
+                resolve();
+            }, 10000);
+        });
+
+        const result = await send('Page.navigate', { url });
+        if (result && result.loaderId) {
+            // Full document load: resolves via Page.loadEventFired (or safety timeout)
+            await loaded;
+        } else {
+            // Same-document / hash-only navigation: no load event fires
+            clearTimeout(timer);
+            unsubscribe();
+        }
+
+        for (let attempt = 0; attempt < 100; attempt++) {
+            if (await evaluate(`document.readyState === 'complete'`)) break;
+            await new Promise(resolve => setTimeout(resolve, 50));
+        }
         await evaluate(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))`);
         await new Promise(resolve => setTimeout(resolve, 80));
     }

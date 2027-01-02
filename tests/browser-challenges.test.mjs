@@ -27,7 +27,6 @@ test.after(async () => {
 function readChallengeState() {
     return `(() => {
         const panel = document.getElementById('challenge-recommendation');
-        const prompt = panel.querySelector('.challenge-prompt');
         const result = panel.querySelector('.challenge-result');
         const link = document.getElementById('challenge-recommendation-link');
         return {
@@ -38,7 +37,7 @@ function readChallengeState() {
                 pressed: button.getAttribute('aria-pressed'),
                 selected: button.classList.contains('is-selected')
             })),
-            promptHidden: prompt.hidden,
+            panelVisible: getComputedStyle(panel).display !== 'none' && panel.getBoundingClientRect().height > 0,
             resultHidden: result.hidden,
             name: document.getElementById('challenge-recommendation-name').textContent,
             linkHref: link.getAttribute('href'),
@@ -55,7 +54,7 @@ test('browser: challenge diagnostic single-selects, toggles and updates the reco
     await new Promise(resolve => setTimeout(resolve, 150));
 
     const initial = await browser.evaluate(readChallengeState());
-    assert.equal(initial.promptHidden, false);
+    assert.equal(initial.panelVisible, false, 'recommendation panel stays hidden until a symptom is chosen');
     assert.equal(initial.resultHidden, true);
     assert.equal(initial.ariaLive, 'polite');
     assert.ok(initial.buttons.every(button => button.pressed === 'false'));
@@ -65,7 +64,7 @@ test('browser: challenge diagnostic single-selects, toggles and updates the reco
     assert.equal(first.articles[0].selected, true);
     assert.equal(first.buttons[0].pressed, 'true');
     assert.equal(first.buttons[0].selected, true);
-    assert.equal(first.promptHidden, true);
+    assert.equal(first.panelVisible, true);
     assert.equal(first.resultHidden, false);
     assert.equal(first.name, 'Business Websites & Online Presence');
     assert.equal(first.linkHref, '#service-websites');
@@ -86,7 +85,7 @@ test('browser: challenge diagnostic single-selects, toggles and updates the reco
     const cleared = await browser.evaluate(readChallengeState());
     assert.equal(cleared.articles[1].selected, false);
     assert.equal(cleared.buttons[1].pressed, 'false');
-    assert.equal(cleared.promptHidden, false);
+    assert.equal(cleared.panelVisible, false, 'recommendation panel hides again when selection is cleared');
     assert.equal(cleared.resultHidden, true);
     assert.equal(cleared.articles.filter(card => card.selected).length, 0);
 });

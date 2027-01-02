@@ -33,7 +33,7 @@ function challengesSection() {
 test('challenges keeps four cards, copy and all contact CTA destinations', () => {
     const section = challengesSection();
     assert.equal((section.match(/<article\b[^>]*class="business-problem"/g) ?? []).length, 4);
-    assert.equal((html.match(/href="#contact"/g) ?? []).length, 13, 'total #contact links should stay 13');
+    assert.equal((html.match(/href=\"#contact\"/g) ?? []).length, 14, 'total #contact links should stay 14 (includes nav CTA)');
     assert.equal((section.match(/href="#contact"/g) ?? []).length, 4, 'challenges should keep four #contact links');
     for (const heading of headings) {
         assert.ok(section.includes(heading), `missing heading copy: ${heading}`);
@@ -70,7 +70,7 @@ test('recommendation panel is a polite live region wired to the buttons', () => 
     const linkTag = section.match(/<a\b[^>]*id="challenge-recommendation-link"[^>]*>/);
     assert.ok(linkTag, 'recommendation link missing');
     assert.match(linkTag[0], /href="#service-websites"/);
-    assert.match(section, /class="[^"]*challenge-prompt[^"]*"/);
+    assert.doesNotMatch(section, /challenge-prompt|Select the symptom/);
     const resultTag = section.match(/<p\b[^>]*class="[^"]*challenge-result[^"]*"[^>]*>/);
     assert.ok(resultTag, 'recommendation result missing');
     assert.match(resultTag[0], /\bhidden\b/);
@@ -81,6 +81,7 @@ test('challenge controls are gated behind js while headings stay readable', () =
     assert.match(css, /\.js \.business-problem-select\s*\{[^}]*display:\s*(?:grid|flex)/s);
     assert.match(css, /\.challenge-recommendation\s*\{[^}]*display:\s*none/s);
     assert.match(css, /\.js \.challenge-recommendation\s*\{[^}]*display:\s*(?:flex|grid|block)/s);
+    assert.match(css, /\.js \.challenge-recommendation:not\(\.is-active\)\s*\{[^}]*display:\s*none/s);
     assert.match(css, /\.js \.business-problem-fallback\s*\{[^}]*display:\s*none/s);
 });
 
@@ -116,7 +117,8 @@ test('js maps symptoms to services in card order and implements selection toggli
     assert.match(js, /function setChallengeSelection\(index\)/);
     assert.match(js, /aria-pressed/);
     assert.match(js, /classList\.toggle\('is-selected'/);
-    assert.match(js, /challengePrompt\.hidden/);
+    assert.doesNotMatch(js, /challengePrompt|challenge-prompt/);
+    assert.match(js, /challengePanel\.classList\.toggle\('is-active'/);
     assert.match(js, /challengeResult\.hidden/);
     assert.match(js, /challengeName\.textContent/);
     assert.match(js, /challengeLink\.setAttribute\('href'/);

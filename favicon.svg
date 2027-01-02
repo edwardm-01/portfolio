@@ -1,4 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="12" fill="#2563eb"/>
-  <path d="m18 15-8 9 8 9m12-18 8 9-8 9m-4-24-5 30" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Edward M. logo">
+  <defs>
+    <linearGradient id="emg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF791B"/>
+      <stop offset="100%" stop-color="#FFB06A"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="20" fill="url(#emg)"/>
+  <text x="32" y="38" text-anchor="middle" font-family="Inter,Arial Black,Helvetica,sans-serif" font-size="26" font-weight="800" fill="#FFFFFF" letter-spacing="1">EM</text>
 </svg>

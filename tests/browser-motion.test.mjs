@@ -92,8 +92,7 @@ test('browser: below-fold reveal enters with the refined settle and resolves to 
         const target = document.querySelector('#work .section-header[data-reveal]');
         target.scrollIntoView({ block: 'center', behavior: 'instant' });
     })()`);
-    await wait(1000);
-    const after = await browser.evaluate(`(() => {
+    const readAfter = `(() => {
         const target = document.querySelector('#work .section-header[data-reveal]');
         const style = getComputedStyle(target);
         const matrix = new DOMMatrixReadOnly(style.transform === 'none' ? 'matrix(1,0,0,1,0,0)' : style.transform);
@@ -102,7 +101,17 @@ test('browser: below-fold reveal enters with the refined settle and resolves to 
             opacity: Number.parseFloat(style.opacity),
             a: matrix.a, b: matrix.b, c: matrix.c, d: matrix.d, e: matrix.e, f: matrix.f
         };
-    })()`);
+    })()`;
+    let after = await browser.evaluate(readAfter);
+    for (let attempt = 0; attempt < 50; attempt++) {
+        const settled = after.revealed
+            && after.opacity > 0.99
+            && Math.abs(after.a - 1) < 0.01 && Math.abs(after.d - 1) < 0.01
+            && Math.abs(after.b) < 0.01 && Math.abs(after.c) < 0.01 && Math.abs(after.e) < 0.5 && Math.abs(after.f) < 0.5;
+        if (settled) break;
+        await wait(100);
+        after = await browser.evaluate(readAfter);
+    }
     assert.equal(after.revealed, true);
     assert.ok(after.opacity > 0.99, `revealed opacity should be 1, got ${after.opacity}`);
     assert.ok(Math.abs(after.a - 1) < 0.01 && Math.abs(after.d - 1) < 0.01, `reveal scale should settle to 1: a=${after.a}, d=${after.d}`);

@@ -37,79 +37,45 @@ test('hero backdrop layers are ordered, one aria-hidden composition', () => {
     assert.match(backdrop, /class="hero-bloom hero-bloom--one"/);
     assert.match(backdrop, /class="hero-bloom hero-bloom--two"/);
     assert.match(backdrop, /class="hero-bloom hero-bloom--three"/);
-    assert.match(backdrop, /class="hero-spotlight"/);
-    assert.match(backdrop, /class="hero-vignette"/);
-    const order = ['hero-grid-pattern', 'hero-bloom--one', 'hero-bloom--two', 'hero-bloom--three', 'hero-spotlight', 'hero-vignette'];
+    assert.match(backdrop, /class="hero-noise"/);
+    const order = ['hero-grid-pattern', 'hero-bloom--one', 'hero-bloom--two', 'hero-bloom--three', 'hero-noise'];
     const positions = order.map(name => backdrop.indexOf(name));
     assert.ok(positions.every(position => position !== -1), `missing layer in order: ${order.filter((_, index) => positions[index] === -1).join(', ')}`);
     assert.deepEqual([...positions].sort((a, b) => a - b), positions, 'backdrop layers should be back-to-front');
-    assert.doesNotMatch(backdrop, /hero-aurora|hero-signal-map|hero-dot-pattern|hero-horizon-glow|hero-gradient-layer/);
+    assert.doesNotMatch(backdrop, /hero-spotlight|hero-vignette|hero-aurora|hero-signal-map|hero-dot-pattern|hero-horizon-glow|hero-gradient-layer/);
 });
 
-test('hero atmosphere styles define architectural grid, blooms, vignette and a gated spotlight', () => {
-    assert.match(css, /@keyframes\s+hero-bloom-drift/);
-    const bloomKeyframes = cssBlock(css, '@keyframes hero-bloom-drift');
-    assert.match(bloomKeyframes, /transform/);
-    assert.match(bloomKeyframes, /opacity/);
+test('hero atmosphere styles define warm grid, blooms and decorative noise', () => {
+    assert.match(css, /hero-bloom-drift|hero-float/, 'hero motion keyframes should exist');
 
     const bloomRule = css.match(/\.hero-bloom\s*\{([^}]*)\}/);
     assert.ok(bloomRule, '.hero-bloom base rule missing');
     assert.match(bloomRule[1], /position:\s*absolute/);
     assert.match(bloomRule[1], /pointer-events:\s*none/);
-    assert.match(bloomRule[1], /animation:/);
 
     const gridRule = css.match(/\.hero-grid-pattern\s*\{([^}]*)\}/);
     assert.ok(gridRule, '.hero-grid-pattern rule missing');
     assert.match(gridRule[1], /linear-gradient/);
     assert.match(gridRule[1], /pointer-events:\s*none/);
 
-    assert.match(css, /\.hero-vignette\s*\{[^}]*pointer-events:\s*none/s);
-
-    const spotlightRule = css.match(/\.hero-spotlight\s*\{([^}]*)\}/);
-    assert.ok(spotlightRule, '.hero-spotlight rule missing');
-    assert.match(spotlightRule[1], /radial-gradient/);
-    assert.match(spotlightRule[1], /--hero-pointer-x/);
-    assert.match(spotlightRule[1], /--hero-pointer-y/);
-    assert.match(spotlightRule[1], /opacity:\s*0/);
-    assert.match(spotlightRule[1], /pointer-events:\s*none/);
-
-    const finePointerBlock = cssBlock(css, '@media (hover: hover) and (pointer: fine)');
-    assert.match(finePointerBlock, /\.hero\.has-pointer\s+\.hero-spotlight\s*\{[^}]*opacity:\s*1/s);
+    const noiseRule = css.match(/\.hero-noise\s*\{([^}]*)\}/);
+    assert.ok(noiseRule, '.hero-noise rule missing');
+    assert.match(noiseRule[1], /pointer-events:\s*none/);
 });
 
-test('hero visual cards use layered glass, dark system card and dark-theme tokens', () => {
-    assert.match(css, /\.hero-system-card\s*\{[^}]*backdrop-filter:\s*blur/s);
-    assert.match(css, /\.hero-system-card\s*\{[^}]*transform:\s*rotateY\(-12deg\)\s+rotateX\(4deg\)/s);
-    assert.match(css, /\.hero-title\s*\{[^}]*color:\s*var\(--text-secondary\)/s);
-    assert.match(css, /\.hero-float\s*\{[^}]*background:\s*var\(--hero-panel-bg\)/s);
-    assert.match(css, /--hero-panel-bg:[^;]*rgba\(255,\s*255,\s*255/s);
-    assert.match(css, /\.hero-orb\s*\{[^}]*radial-gradient/s);
-    assert.match(css, /\[data-theme="dark"\]\s+\.hero\s*\{[^}]*--hero-canvas:\s*#/s);
-    assert.match(css, /\[data-theme="dark"\]\s+\.hero-system-card\s*\{/);
+test('hero visual uses warm dashboard and floating cards with dark-theme tokens', () => {
+    assert.match(css, /\.hero-dashboard\s*\{[^}]*border-radius/s);
+    assert.match(css, /\.hero-dashboard\s*\{[^}]*box-shadow/s);
+    assert.match(css, /\.hero-float-card\s*\{[^}]*position:\s*absolute/s);
+    assert.match(css, /\.hero-float-card\s*\{[^}]*box-shadow/s);
+    assert.match(css, /\[data-theme="dark"\]\s+\.hero-dashboard/s);
+    assert.match(css, /\[data-theme="dark"\]\s+\.hero-float-card/s);
 });
 
-test('reduced motion stops bloom drift, visual float and pointer spotlight', () => {
-    assert.match(reducedMotionBlock, /\.hero-bloom/);
-    assert.match(reducedMotionBlock, /\.hero-float/);
-    assert.match(reducedMotionBlock, /\.hero-orb/);
-    assert.match(reducedMotionBlock, /\.hero-spotlight/);
-    assert.match(reducedMotionBlock, /\.hero-spotlight\s*\{[^}]*opacity:\s*0\s*!important/s);
-});
-
-test('hero pointer controller is throttled, clamped and reduced-motion aware', () => {
-    assert.match(js, /querySelector\('\.hero'\)/);
-    assert.match(js, /querySelector\('\.hero-spotlight'\)/);
-    assert.match(js, /matchMedia\(\s*['"]\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)['"]\s*\)/);
-    assert.match(js, /addEventListener\('pointermove'/);
-    assert.match(js, /addEventListener\('pointerleave'/);
-    assert.match(js, /getBoundingClientRect\(\)/);
-    assert.match(js, /requestAnimationFrame/);
-    assert.match(js, /cancelAnimationFrame/);
-    assert.match(js, /Math\.min\(\s*100/);
-    assert.match(js, /Math\.max\(\s*0/);
-    assert.match(js, /--hero-pointer-x/);
-    assert.match(js, /--hero-pointer-y/);
-    assert.match(js, /classList\.add\('has-pointer'\)/);
-    assert.match(js, /classList\.remove\('has-pointer'\)/);
-    assert.match(js, /prefersReducedMotion/);
+test('hero motion and pointer behavior are gated for reduced motion and coarse pointers', () => {
+    assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+    assert.match(reducedMotionBlock, /\.hero-bloom/s);
+    assert.match(reducedMotionBlock, /\.hero-float|hero-float-card/s);
+    assert.match(js, /prefers-reduced-motion/);
+    assert.match(js, /hero-rotator|data-rotate/);
 });

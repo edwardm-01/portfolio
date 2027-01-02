@@ -18,13 +18,14 @@ function servicesSection() {
     return html.slice(start, html.indexOf('</section>', start));
 }
 
-test('automation service card is appended with complete, accessible content', () => {
+test('automation service panel is appended with complete, accessible content', () => {
     const section = servicesSection();
-    const card = section.slice(section.indexOf('<article class="service-card" id="service-automation"'));
+    const card = section.slice(section.indexOf('<article class="service-panel" role="tabpanel" id="service-automation"'));
     const cardEnd = card.indexOf('</article>');
-    assert.notEqual(cardEnd, -1, 'automation card missing');
+    assert.notEqual(cardEnd, -1, 'automation panel missing');
     const markup = card.slice(0, cardEnd);
-    assert.match(markup, /id="service-automation" tabindex="-1"/);
+    assert.match(markup, /id="service-automation"[^>]*tabindex="0"/);
+    assert.match(markup, /aria-labelledby="service-tab-automation"/);
     assert.match(markup, /Business Process Automation/);
     assert.match(markup, /Workflow mapping and automation opportunities/);
     assert.match(markup, /notifications, and approvals/);

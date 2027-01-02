@@ -22,15 +22,17 @@
     <meta name="twitter:description" content="Business websites, custom software, process automation, IT support, and network solutions for Kenyan businesses and institutions.">
     <meta name="twitter:image" content="https://techwithedward.netlify.app/img/edward-m-social-preview.jpg">
     <meta name="twitter:image:alt" content="Edward Mutethia Murithi, technology professional based in Kenya">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#FFF8EF">
     <title>Business Technology Solutions in Kenya | Edward M.</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="manifest" href="/site.webmanifest">
     <script src="/js/theme-init.js"></script>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/animations.css">
+    <link rel="stylesheet" href="/css/responsive.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script type="application/ld+json">
     {
@@ -109,8 +111,8 @@
 <nav class="navbar" aria-label="Primary">
     <div class="container">
         <a href="/" class="logo">
-            <i class="fas fa-code" aria-hidden="true"></i>
-            <span>Edward M.</span>
+            <span class="logo-mark" aria-hidden="true">EM</span>
+            <span class="logo-wordmark">Edward M.</span>
         </a>
         <div class="nav-links" id="navLinks">
             <a href="/" class="nav-link">Home</a>
@@ -127,6 +129,7 @@
             <a class="github-link" href="https://github.com/edwardm-01" target="_blank" rel="noopener noreferrer" aria-label="Visit Edward M. on GitHub">
                 <i class="fab fa-github" aria-hidden="true"></i>
             </a>
+            <a href="#contact" class="btn btn-primary btn-sm nav-cta-desktop">Let&rsquo;s talk</a>
         </div>
         <button class="mobile-menu-toggle" id="mobileToggle" type="button" aria-label="Open navigation menu" aria-controls="navLinks" aria-expanded="false">
             <span class="hamburger" aria-hidden="true">
@@ -147,13 +150,12 @@
         <div class="hero-bloom hero-bloom--one"></div>
         <div class="hero-bloom hero-bloom--two"></div>
         <div class="hero-bloom hero-bloom--three"></div>
-        <div class="hero-spotlight"></div>
-        <div class="hero-vignette"></div>
+        <div class="hero-noise"></div>
     </div>
     <div class="container">
         <div class="hero-layout">
             <div class="hero-text">
-                <h1 class="hero-name">Help customers find you. Cut manual work. <span class="hero-accent">Keep IT running.</span></h1>
+                <h1 class="hero-name">Technology that helps your business <span class="hero-rotator-wrap"><span class="hero-rotator" data-rotate="get found,run smoother,save hours,stay online">get found</span><span class="hero-rotator-period">.</span></span></h1>
                 <p class="hero-title">Business websites &middot; Custom software &middot; Automation &middot; IT support &amp; networks</p>
                 <p class="hero-description">
                     Practical websites, business software, and IT support&mdash;delivered with clear scope, steady updates, and documentation your team can use.
@@ -166,15 +168,14 @@
                         <i class="fas fa-briefcase" aria-hidden="true"></i> See live projects
                     </a>
                 </div>
-                <p class="hero-next-step">Share the problem. I&rsquo;ll reply with a practical next step.</p>
                 <div class="hero-facts" aria-label="Key trust highlights">
                     <div class="fact">
                         <span class="fact-value">150+</span>
                         <span class="fact-label">Computers supported in labs</span>
                     </div>
                     <div class="fact">
-                        <span class="fact-value">Live platform</span>
-                        <span class="fact-label">Jitume Hub built &amp; running</span>
+                        <span class="fact-value">End-to-end</span>
+                        <span class="fact-label">Websites, software &amp; IT systems</span>
                     </div>
                     <div class="fact">
                         <span class="fact-value">Kenya-based</span>
@@ -183,44 +184,71 @@
                 </div>
             </div>
             <div class="hero-visual" aria-hidden="true">
-                <div class="hero-orb"></div>
-                <div class="hero-system-card">
-                    <div class="hero-system-head">
-                        <strong>Business systems</strong>
-                        <span class="hero-system-status">Built to fit</span>
+                <div class="hero-dashboard">
+                    <div class="hero-dashboard-top">
+                        <div class="hero-dashboard-dots"><span></span><span></span><span></span></div>
+                        <div class="hero-dashboard-title">Business systems overview</div>
+                        <div class="hero-dashboard-badge">Built to fit</div>
                     </div>
-                    <div class="hero-system-row">
-                        <span>Websites &amp; customer portals</span>
-                        <span class="hero-row-tag">Live</span>
-                    </div>
-                    <div class="hero-system-row">
-                        <span>Custom business software</span>
-                        <span class="hero-row-tag">Automated</span>
-                    </div>
-                    <div class="hero-system-row">
-                        <span>IT support &amp; networks</span>
-                        <span class="hero-row-tag">Monitored</span>
+                    <div class="hero-dashboard-body">
+                        <div class="hero-dashboard-metric">
+                            <span class="metric-label">Website</span>
+                            <div class="metric-bar"><span style="width:92%"></span></div>
+                            <span class="metric-status metric-status--live">Live</span>
+                        </div>
+                        <div class="hero-dashboard-metric">
+                            <span class="metric-label">Software</span>
+                            <div class="metric-bar metric-bar--purple"><span style="width:78%"></span></div>
+                            <span class="metric-status metric-status--auto">Automated</span>
+                        </div>
+                        <div class="hero-dashboard-metric">
+                            <span class="metric-label">IT support</span>
+                            <div class="metric-bar metric-bar--green"><span style="width:86%"></span></div>
+                            <span class="metric-status metric-status--ok">Healthy</span>
+                        </div>
+                        <div class="hero-dashboard-panels">
+                            <div class="hero-mini-panel">
+                                <div class="hero-mini-panel-label">This week</div>
+                                <div class="hero-mini-panel-value">Clearer workflow</div>
+                                <div class="hero-mini-graph">
+                                    <i style="height:28%"></i><i style="height:44%"></i><i style="height:38%"></i><i style="height:62%"></i><i style="height:56%"></i><i style="height:82%"></i><i style="height:74%"></i>
+                                </div>
+                            </div>
+                            <div class="hero-mini-panel hero-mini-panel--accent">
+                                <div class="hero-mini-panel-label">Focus</div>
+                                <div class="hero-mini-check"><span class="check-dot"></span>Website enquiries</div>
+                                <div class="hero-mini-check"><span class="check-dot"></span>Manual tasks reduced</div>
+                                <div class="hero-mini-check"><span class="check-dot"></span>Systems documented</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="hero-float hero-float--websites">
+                <div class="hero-float hero-float-card hero-float--websites">
                     <span class="hero-float-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg></span>
                     <div>
-                        <strong>Websites</strong>
+                        <strong>Website live</strong>
                         <small>Fast, clear, found on Google</small>
                     </div>
                 </div>
-                <div class="hero-float hero-float--software">
-                    <span class="hero-float-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span>
+                <div class="hero-float hero-float-card hero-float--software">
+                    <span class="hero-float-icon hero-float-icon--purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span>
                     <div>
-                        <strong>Software</strong>
-                        <small>Built around your workflow</small>
+                        <strong>Workflow automated</strong>
+                        <small>Built around your process</small>
                     </div>
                 </div>
-                <div class="hero-float hero-float--infra">
-                    <span class="hero-float-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/></svg></span>
+                <div class="hero-float hero-float-card hero-float--infra">
+                    <span class="hero-float-icon hero-float-icon--green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/></svg></span>
                     <div>
-                        <strong>Infrastructure</strong>
-                        <small>150+ computers supported</small>
+                        <strong>Network healthy</strong>
+                        <small>Stable systems, less downtime</small>
+                    </div>
+                </div>
+                <div class="hero-float hero-float-card hero-float--support">
+                    <span class="hero-float-icon hero-float-icon--warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l2 2 4-5"/><path d="M12 21a9 9 0 1 0-9-9"/><path d="M3 21l3.5-3.5"/></svg></span>
+                    <div>
+                        <strong>Support resolved</strong>
+                        <small>Clear help when it matters</small>
                     </div>
                 </div>
             </div>
@@ -286,7 +314,6 @@
             </article>
         </div>
         <div class="challenge-recommendation" id="challenge-recommendation" aria-live="polite">
-            <p class="challenge-prompt">Select the symptom that sounds most like your business to see a sensible starting point.</p>
             <p class="challenge-result" hidden>
                 Starting point: <strong id="challenge-recommendation-name"></strong>
                 <a href="#service-websites" id="challenge-recommendation-link">See the service <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
@@ -302,82 +329,204 @@
             <h2 id="services-heading">Practical help for the work in front of you</h2>
             <p>Choose a starting point. We can shape the scope around your business, team, and existing systems.</p>
         </div>
-        <div class="services-arc" role="region" aria-label="Services" tabindex="0">
-            <div class="services-arc-stage" id="services-arc-stage" data-reveal>
-                <svg class="services-arc-guide" aria-hidden="true" focusable="false"></svg>
-                <article class="service-card" id="service-websites" tabindex="-1">
-                    <div class="service-icon"><i class="fas fa-globe" aria-hidden="true"></i></div>
-                    <h3>Business Websites &amp; Online Presence</h3>
-                    <p>Give customers a clear place to learn what you offer and a simple way to get in touch.</p>
-                    <ul class="service-points">
-                        <li>Professional, mobile-friendly business websites</li>
-                        <li>Service, product, and enquiry pages</li>
-                        <li>Search visibility foundations</li>
-                    </ul>
-                    <p class="service-fit"><strong>Business value:</strong> Help prospects find your business, understand your offer, and take the next step.</p>
-                    <a href="#contact" class="service-cta">Discuss a website <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                </article>
 
-                <article class="service-card" id="service-software" tabindex="-1">
-                    <div class="service-icon"><i class="fas fa-gears" aria-hidden="true"></i></div>
-                    <h3>Custom Business Software</h3>
-                    <p>Replace disconnected records and repetitive steps with tools shaped around the way your team works.</p>
-                    <ul class="service-points">
-                        <li>Business management and data systems</li>
-                        <li>Internal tools and workflow automation</li>
-                        <li>Custom applications and integrations</li>
-                    </ul>
-                    <p class="service-fit"><strong>Business value:</strong> Keep important information organized and reduce avoidable manual work.</p>
-                    <a href="#contact" class="service-cta">Discuss custom software <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                </article>
-
-                <article class="service-card" id="service-support" tabindex="-1">
-                    <div class="service-icon"><i class="fas fa-network-wired" aria-hidden="true"></i></div>
-                    <h3>IT Support &amp; Infrastructure</h3>
-                    <p>Get practical help with computer problems, network issues, and the systems your team relies on.</p>
-                    <ul class="service-points">
-                        <li>Computer troubleshooting and maintenance</li>
-                        <li>Linux and Windows administration</li>
-                        <li>Network setup, maintenance, and fault finding</li>
-                    </ul>
-                    <p class="service-fit"><strong>Business value:</strong> Address technology interruptions methodically and make day-to-day work more dependable.</p>
-                    <a href="#contact" class="service-cta">Discuss IT support <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                </article>
-
-                <article class="service-card" id="service-consulting" tabindex="-1">
-                    <div class="service-icon"><i class="fas fa-compass" aria-hidden="true"></i></div>
-                    <h3>Digital Transformation &amp; Technical Consulting</h3>
-                    <p>Understand where technology is getting in the way before deciding what to change or buy.</p>
-                    <ul class="service-points">
-                        <li>Technology and workflow assessments</li>
-                        <li>Practical recommendations and improvement plans</li>
-                        <li>Team guidance, training, and documentation</li>
-                    </ul>
-                    <p class="service-fit"><strong>Business value:</strong> Make informed technology decisions that fit your actual needs.</p>
-                    <a href="#contact" class="service-cta">Talk through a challenge <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                </article>
-
-                <article class="service-card" id="service-automation" tabindex="-1">
-                    <div class="service-icon"><i class="fas fa-diagram-project" aria-hidden="true"></i></div>
-                    <h3>Business Process Automation</h3>
-                    <p>Connect the repetitive steps between your forms, spreadsheets, messages, and business tools so work moves with less manual follow-up.</p>
-                    <ul class="service-points">
-                        <li>Workflow mapping and automation opportunities</li>
-                        <li>Connected forms, records, notifications, and approvals</li>
-                        <li>Practical integrations with the tools your team already uses</li>
-                    </ul>
-                    <p class="service-fit"><strong>Business value:</strong> Reduce repetitive admin, cut avoidable errors, and free your team to focus on higher-value work.</p>
-                    <a href="#contact" class="service-cta">Automate a workflow <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        <div class="services-split" data-services>
+            <div class="services-index" role="tablist" aria-label="Services" aria-orientation="vertical">
+            <div class="service-item is-active" data-service-item="service-websites">
+                <button class="service-tab is-active" role="tab" aria-selected="true" aria-expanded="true" aria-controls="service-websites" id="service-tab-websites" data-service-target="service-websites" tabindex="0">
+                    <span class="service-tab-num" aria-hidden="true">01</span>
+                    <span class="service-tab-text">
+                        <span class="service-tab-title">Business Websites &amp; Online Presence</span>
+                        <span class="service-tab-desc">A clear place for customers to find and trust you.</span>
+                    </span>
+                    <span class="service-tab-chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+                </button>
+                <article class="service-panel is-active" role="tabpanel" id="service-websites" aria-labelledby="service-tab-websites" tabindex="0">
+                    <div class="service-panel-inner">
+                        <div class="service-panel-ambient" aria-hidden="true">
+                            <span class="service-panel-orb"></span>
+                            <span class="service-panel-watermark">01</span>
+                        </div>
+                        <div class="service-panel-head">
+                            <div class="service-icon"><i class="fas fa-globe" aria-hidden="true"></i></div>
+                            <p class="service-panel-label">01 / Service</p>
+                        </div>
+                        <h3>Business Websites &amp; Online Presence</h3>
+                        <p class="service-panel-lead">Give customers a clear place to learn what you offer and a simple way to get in touch.</p>
+                        <div class="service-panel-body">
+                            <div>
+                                <p class="service-panel-subtitle">What this includes</p>
+                                <ul class="service-points">
+                                    <li>Professional, mobile-friendly business websites</li>
+                                    <li>Service, product, and enquiry pages</li>
+                                    <li>Search visibility foundations</li>
+                                </ul>
+                            </div>
+                            <div class="service-panel-outcome">
+                                <p class="service-panel-subtitle">Business value</p>
+                                <p class="service-fit">Help prospects find your business, understand your offer, and take the next step.</p>
+                                <a href="#contact" class="service-cta">Discuss a website <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            </div>
+                        </div>
+                    </div>
                 </article>
             </div>
-            <p class="services-arc-status sr-only" aria-live="polite"></p>
-            <div class="services-arc-controls">
-                <button type="button" class="services-arc-btn" data-arc-step="prev" aria-label="Previous service" aria-controls="services-arc-stage">
-                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            <div class="service-item" data-service-item="service-software">
+                <button class="service-tab" role="tab" aria-selected="false" aria-expanded="false" aria-controls="service-software" id="service-tab-software" data-service-target="service-software" tabindex="-1">
+                    <span class="service-tab-num" aria-hidden="true">02</span>
+                    <span class="service-tab-text">
+                        <span class="service-tab-title">Custom Business Software</span>
+                        <span class="service-tab-desc">Tools shaped around how your team actually works.</span>
+                    </span>
+                    <span class="service-tab-chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
                 </button>
-                <button type="button" class="services-arc-btn" data-arc-step="next" aria-label="Next service" aria-controls="services-arc-stage">
-                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                <article class="service-panel" role="tabpanel" id="service-software" aria-labelledby="service-tab-software" tabindex="0" hidden>
+                    <div class="service-panel-inner">
+                        <div class="service-panel-ambient" aria-hidden="true">
+                            <span class="service-panel-orb"></span>
+                            <span class="service-panel-watermark">02</span>
+                        </div>
+                        <div class="service-panel-head">
+                            <div class="service-icon"><i class="fas fa-gears" aria-hidden="true"></i></div>
+                            <p class="service-panel-label">02 / Service</p>
+                        </div>
+                        <h3>Custom Business Software</h3>
+                        <p class="service-panel-lead">Replace disconnected records and repetitive steps with tools shaped around the way your team works.</p>
+                        <div class="service-panel-body">
+                            <div>
+                                <p class="service-panel-subtitle">What this includes</p>
+                                <ul class="service-points">
+                                    <li>Business management and data systems</li>
+                                    <li>Internal tools and workflow automation</li>
+                                    <li>Custom applications and integrations</li>
+                                </ul>
+                            </div>
+                            <div class="service-panel-outcome">
+                                <p class="service-panel-subtitle">Business value</p>
+                                <p class="service-fit">Keep important information organized and reduce avoidable manual work.</p>
+                                <a href="#contact" class="service-cta">Discuss custom software <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            <div class="service-item" data-service-item="service-support">
+                <button class="service-tab" role="tab" aria-selected="false" aria-expanded="false" aria-controls="service-support" id="service-tab-support" data-service-target="service-support" tabindex="-1">
+                    <span class="service-tab-num" aria-hidden="true">03</span>
+                    <span class="service-tab-text">
+                        <span class="service-tab-title">IT Support &amp; Infrastructure</span>
+                        <span class="service-tab-desc">Practical help when systems slow people down.</span>
+                    </span>
+                    <span class="service-tab-chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
                 </button>
+                <article class="service-panel" role="tabpanel" id="service-support" aria-labelledby="service-tab-support" tabindex="0" hidden>
+                    <div class="service-panel-inner">
+                        <div class="service-panel-ambient" aria-hidden="true">
+                            <span class="service-panel-orb"></span>
+                            <span class="service-panel-watermark">03</span>
+                        </div>
+                        <div class="service-panel-head">
+                            <div class="service-icon"><i class="fas fa-network-wired" aria-hidden="true"></i></div>
+                            <p class="service-panel-label">03 / Service</p>
+                        </div>
+                        <h3>IT Support &amp; Infrastructure</h3>
+                        <p class="service-panel-lead">Get practical help with computer problems, network issues, and the systems your team relies on.</p>
+                        <div class="service-panel-body">
+                            <div>
+                                <p class="service-panel-subtitle">What this includes</p>
+                                <ul class="service-points">
+                                    <li>Computer troubleshooting and maintenance</li>
+                                    <li>Linux and Windows administration</li>
+                                    <li>Network setup, maintenance, and fault finding</li>
+                                </ul>
+                            </div>
+                            <div class="service-panel-outcome">
+                                <p class="service-panel-subtitle">Business value</p>
+                                <p class="service-fit">Address technology interruptions methodically and make day-to-day work more dependable.</p>
+                                <a href="#contact" class="service-cta">Discuss IT support <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            <div class="service-item" data-service-item="service-consulting">
+                <button class="service-tab" role="tab" aria-selected="false" aria-expanded="false" aria-controls="service-consulting" id="service-tab-consulting" data-service-target="service-consulting" tabindex="-1">
+                    <span class="service-tab-num" aria-hidden="true">04</span>
+                    <span class="service-tab-text">
+                        <span class="service-tab-title">Digital Transformation &amp; Technical Consulting</span>
+                        <span class="service-tab-desc">Clarity before you commit to the next change.</span>
+                    </span>
+                    <span class="service-tab-chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+                </button>
+                <article class="service-panel" role="tabpanel" id="service-consulting" aria-labelledby="service-tab-consulting" tabindex="0" hidden>
+                    <div class="service-panel-inner">
+                        <div class="service-panel-ambient" aria-hidden="true">
+                            <span class="service-panel-orb"></span>
+                            <span class="service-panel-watermark">04</span>
+                        </div>
+                        <div class="service-panel-head">
+                            <div class="service-icon"><i class="fas fa-compass" aria-hidden="true"></i></div>
+                            <p class="service-panel-label">04 / Service</p>
+                        </div>
+                        <h3>Digital Transformation &amp; Technical Consulting</h3>
+                        <p class="service-panel-lead">Understand where technology is getting in the way before deciding what to change or buy.</p>
+                        <div class="service-panel-body">
+                            <div>
+                                <p class="service-panel-subtitle">What this includes</p>
+                                <ul class="service-points">
+                                    <li>Technology and workflow assessments</li>
+                                    <li>Practical recommendations and improvement plans</li>
+                                    <li>Team guidance, training, and documentation</li>
+                                </ul>
+                            </div>
+                            <div class="service-panel-outcome">
+                                <p class="service-panel-subtitle">Business value</p>
+                                <p class="service-fit">Make informed technology decisions that fit your actual needs.</p>
+                                <a href="#contact" class="service-cta">Talk through a challenge <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            <div class="service-item" data-service-item="service-automation">
+                <button class="service-tab" role="tab" aria-selected="false" aria-expanded="false" aria-controls="service-automation" id="service-tab-automation" data-service-target="service-automation" tabindex="-1">
+                    <span class="service-tab-num" aria-hidden="true">05</span>
+                    <span class="service-tab-text">
+                        <span class="service-tab-title">Business Process Automation</span>
+                        <span class="service-tab-desc">Connect repetitive steps so work moves with less follow-up.</span>
+                    </span>
+                    <span class="service-tab-chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+                </button>
+                <article class="service-panel" role="tabpanel" id="service-automation" aria-labelledby="service-tab-automation" tabindex="0" hidden>
+                    <div class="service-panel-inner">
+                        <div class="service-panel-ambient" aria-hidden="true">
+                            <span class="service-panel-orb"></span>
+                            <span class="service-panel-watermark">05</span>
+                        </div>
+                        <div class="service-panel-head">
+                            <div class="service-icon"><i class="fas fa-diagram-project" aria-hidden="true"></i></div>
+                            <p class="service-panel-label">05 / Service</p>
+                        </div>
+                        <h3>Business Process Automation</h3>
+                        <p class="service-panel-lead">Connect the repetitive steps between your forms, spreadsheets, messages, and business tools so work moves with less manual follow-up.</p>
+                        <div class="service-panel-body">
+                            <div>
+                                <p class="service-panel-subtitle">What this includes</p>
+                                <ul class="service-points">
+                                    <li>Workflow mapping and automation opportunities</li>
+                                    <li>Connected forms, records, notifications, and approvals</li>
+                                    <li>Practical integrations with the tools your team already uses</li>
+                                </ul>
+                            </div>
+                            <div class="service-panel-outcome">
+                                <p class="service-panel-subtitle">Business value</p>
+                                <p class="service-fit">Reduce repetitive admin, cut avoidable errors, and free your team to focus on higher-value work.</p>
+                                <a href="#contact" class="service-cta">Automate a workflow <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
             </div>
         </div>
     </div>
@@ -574,43 +723,124 @@
     </div>
 </section>
 
-<section class="section" id="process" aria-labelledby="process-heading">
+<section class="section section-process" id="process" aria-labelledby="process-heading">
     <div class="container">
-        <div class="section-header" data-reveal>
+        <div class="section-header section-header--process" data-reveal>
             <span class="section-tag">How I Work</span>
             <h2 id="process-heading">A clear path from challenge to solution</h2>
-            <p>We agree on the problem and next steps before work begins, then keep progress and handover clear.</p>
+            <p>Four stages that keep the work practical, visible, and aligned with what your business actually needs.</p>
         </div>
-        <ol class="process-roadmap" aria-label="Project process" data-reveal>
-            <li class="process-step" data-reveal data-reveal-delay="1">
-                <span class="step-num" aria-hidden="true">01</span>
-                <div class="process-step-copy">
-                    <h3>Understand</h3>
-                    <p>Discuss what is happening, who it affects, and what needs to improve.</p>
-                </div>
-            </li>
-            <li class="process-step" data-reveal data-reveal-delay="2">
-                <span class="step-num" aria-hidden="true">02</span>
-                <div class="process-step-copy">
-                    <h3>Plan</h3>
-                    <p>Agree on a realistic scope, approach, timing, and the people or systems involved.</p>
-                </div>
-            </li>
-            <li class="process-step" data-reveal data-reveal-delay="3">
-                <span class="step-num" aria-hidden="true">03</span>
-                <div class="process-step-copy">
-                    <h3>Build</h3>
-                    <p>Deliver the agreed solution and check that it works in the intended environment.</p>
-                </div>
-            </li>
-            <li class="process-step" data-reveal data-reveal-delay="4">
-                <span class="step-num" aria-hidden="true">04</span>
-                <div class="process-step-copy">
-                    <h3>Improve</h3>
-                    <p>Review the result, document what matters, and identify sensible next steps.</p>
-                </div>
-            </li>
-        </ol>
+
+        <div class="process-s-curve" data-reveal>
+            <div class="process-layout">
+                <svg class="process-s-svg process-s-svg--desktop" viewBox="0 0 420 960" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                    <defs>
+                        <linearGradient id="processLineGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FF791B"/>
+                            <stop offset="100%" stop-color="#5717A5"/>
+                        </linearGradient>
+                        <filter id="processDotGlow" x="-60%" y="-60%" width="220%" height="220%">
+                            <feGaussianBlur stdDeviation="7" result="blur"/>
+                            <feMerge>
+                                <feMergeNode in="blur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <!-- One continuous S-path connecting all four markers -->
+                    <path class="process-s-path process-s-path--base" d="M 110 120 C 110 220, 310 260, 310 360 C 310 460, 110 500, 110 600 C 110 700, 310 740, 310 840" />
+                    <path class="process-s-path process-s-path--active" id="processPathDesktop" d="M 110 120 C 110 220, 310 260, 310 360 C 310 460, 110 500, 110 600 C 110 700, 310 740, 310 840" />
+
+                    <g class="process-marker" data-step="1">
+                        <circle class="process-s-node" cx="110" cy="120" r="28" />
+                        <text class="process-s-node-label" x="110" y="125" text-anchor="middle">01</text>
+                    </g>
+                    <g class="process-marker" data-step="2">
+                        <circle class="process-s-node" cx="310" cy="360" r="28" />
+                        <text class="process-s-node-label" x="310" y="365" text-anchor="middle">02</text>
+                    </g>
+                    <g class="process-marker" data-step="3">
+                        <circle class="process-s-node" cx="110" cy="600" r="28" />
+                        <text class="process-s-node-label" x="110" y="605" text-anchor="middle">03</text>
+                    </g>
+                    <g class="process-marker" data-step="4">
+                        <circle class="process-s-node" cx="310" cy="840" r="28" />
+                        <text class="process-s-node-label" x="310" y="845" text-anchor="middle">04</text>
+                    </g>
+
+                    <circle class="process-s-dot" id="processDotDesktop" r="10" cx="110" cy="120" filter="url(#processDotGlow)"></circle>
+                </svg>
+
+                <svg class="process-s-svg process-s-svg--mobile" viewBox="0 0 120 960" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                    <defs>
+                        <linearGradient id="processLineGradientMobile" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FF791B"/>
+                            <stop offset="100%" stop-color="#5717A5"/>
+                        </linearGradient>
+                        <filter id="processDotGlowMobile" x="-60%" y="-60%" width="220%" height="220%">
+                            <feGaussianBlur stdDeviation="5" result="blur"/>
+                            <feMerge>
+                                <feMergeNode in="blur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <!-- One continuous vertical S-path connecting all four markers -->
+                    <path class="process-s-path process-s-path--base" d="M 60 120 C 105 170, 105 270, 60 360 C 15 450, 15 510, 60 600 C 105 690, 105 750, 60 840" />
+                    <path class="process-s-path process-s-path--active" id="processPathMobile" d="M 60 120 C 105 170, 105 270, 60 360 C 15 450, 15 510, 60 600 C 105 690, 105 750, 60 840" />
+
+                    <g class="process-marker" data-step="1">
+                        <circle class="process-s-node" cx="60" cy="120" r="24" />
+                        <text class="process-s-node-label" x="60" y="126" text-anchor="middle">01</text>
+                    </g>
+                    <g class="process-marker" data-step="2">
+                        <circle class="process-s-node" cx="60" cy="360" r="24" />
+                        <text class="process-s-node-label" x="60" y="366" text-anchor="middle">02</text>
+                    </g>
+                    <g class="process-marker" data-step="3">
+                        <circle class="process-s-node" cx="60" cy="600" r="24" />
+                        <text class="process-s-node-label" x="60" y="606" text-anchor="middle">03</text>
+                    </g>
+                    <g class="process-marker" data-step="4">
+                        <circle class="process-s-node" cx="60" cy="840" r="24" />
+                        <text class="process-s-node-label" x="60" y="846" text-anchor="middle">04</text>
+                    </g>
+
+                    <circle class="process-s-dot" id="processDotMobile" r="8" cx="60" cy="120" filter="url(#processDotGlowMobile)"></circle>
+                </svg>
+
+                <ol class="process-roadmap process-roadmap--s" aria-label="Project process">
+                    <li class="process-step process-step--left process-step--1" data-step="1">
+                        <div class="process-step-copy">
+                            <p class="process-step-kicker"><span class="step-num" aria-hidden="true">01</span> Understand</p>
+                            <h3>Map the real problem</h3>
+                            <p>We discuss what is happening, who it affects, the current challenges, and what needs to improve.</p>
+                        </div>
+                    </li>
+                    <li class="process-step process-step--right process-step--2" data-step="2">
+                        <div class="process-step-copy">
+                            <p class="process-step-kicker"><span class="step-num" aria-hidden="true">02</span> Plan</p>
+                            <h3>Define the right solution</h3>
+                            <p>We agree on the approach, scope, priorities, tools, deliverables, and expected outcome before implementation.</p>
+                        </div>
+                    </li>
+                    <li class="process-step process-step--left process-step--3" data-step="3">
+                        <div class="process-step-copy">
+                            <p class="process-step-kicker"><span class="step-num" aria-hidden="true">03</span> Build</p>
+                            <h3>Make the solution practical</h3>
+                            <p>I design, develop, configure, and test the agreed website, software, automation, network, or IT solution.</p>
+                        </div>
+                    </li>
+                    <li class="process-step process-step--right process-step--4" data-step="4">
+                        <div class="process-step-copy">
+                            <p class="process-step-kicker"><span class="step-num" aria-hidden="true">04</span> Improve</p>
+                            <h3>Support and improve over time</h3>
+                            <p>I hand over documentation and guidance, address issues, and help improve the solution as business needs evolve.</p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -783,8 +1013,8 @@
         <div class="footer-grid">
             <div class="footer-brand">
                 <a href="/" class="logo">
-                    <i class="fas fa-code" aria-hidden="true"></i>
-                    <span>Edward M.</span>
+                    <span class="logo-mark" aria-hidden="true">EM</span>
+                    <span class="logo-wordmark">Edward M.</span>
                 </a>
                 <p>Business websites, custom software, process automation, IT support, and practical technology guidance by Edward Mutethia Murithi.</p>
             </div>
@@ -824,7 +1054,7 @@
     </div>
 </footer>
 
-<script src="/js/services-arc.js"></script>
 <script src="/js/main.js"></script>
+<script src="/js/animations.js"></script>
 </body>
 </html>
