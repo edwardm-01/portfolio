@@ -24,7 +24,7 @@ test('hero leads with the buyer, the outcome and service clarity', () => {
     assert.doesNotMatch(hero, /hero-eyebrow|Technology solutions for Kenyan businesses/);
     assert.match(hero, /<h1 class="hero-name"[\s\S]*?Technology that helps your business[\s\S]*?hero-rotator/);
     assert.match(hero, /data-rotate="get found,run smoother,save hours,stay online"/);
-    assert.match(hero, /class="hero-title">Business websites &middot; Custom software &middot; Automation &middot; IT support &amp; networks/);
+    assert.doesNotMatch(hero, /class="hero-title"|Business websites &middot; Custom software/);
     assert.match(hero, /class="hero-description"[\s\S]*?Practical websites, business software, and IT support&mdash;delivered with clear scope, steady updates, and documentation your team can use\./);
 });
 
@@ -101,6 +101,8 @@ test('hero layout is two-column on desktop and compact on mobile', () => {
     assert.ok(tabletBlock, 'tablet hero visual breakpoint missing');
     assert.match(tabletBlock[1], /\.hero-visual\s*\{[^}]*display:\s*(?:flex|block)/s);
     assert.match(css, /\.hero-facts\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/s);
+    assert.doesNotMatch(css, /\.hero-title\s*\{/);
+    assert.match(css, /\.hero-name\s*\{[^}]*margin-bottom:\s*1\.5rem/s);
     assert.doesNotMatch(css, /\.hero-next-step|\.hero-eyebrow/);
     assert.match(css, /@media \(min-width: 1024px\)/);
 });

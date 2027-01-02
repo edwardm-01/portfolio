@@ -36,7 +36,7 @@ const readAtmosphere = `(() => {
     const cta = hero.querySelector('.btn-primary');
     const visual = hero.querySelector('.hero-visual');
     const visualStyle = visual ? getComputedStyle(visual) : null;
-    const layers = ['.hero-grid-pattern', '.hero-bloom--one', '.hero-bloom--two', '.hero-bloom--three', '.hero-noise']
+    const layers = ['.hero-bloom--one', '.hero-bloom--two', '.hero-bloom--three', '.hero-noise']
         .map(selector => document.querySelector(selector));
     const heroRect = hero.getBoundingClientRect();
     const ctaRect = cta.getBoundingClientRect();
@@ -45,6 +45,7 @@ const readAtmosphere = `(() => {
     const hit = document.elementFromPoint(ctaCenterX, ctaCenterY);
     return {
         layerCount: layers.filter(Boolean).length,
+        gridPresent: Boolean(document.querySelector('.hero-grid-pattern')),
         allPointerNone: layers.every(layer => layer && getComputedStyle(layer).pointerEvents === 'none'),
         scrollWidth: document.documentElement.scrollWidth,
         viewportWidth: window.innerWidth,
@@ -66,7 +67,8 @@ test('browser: hero ambient layers render, stay decorative, and never block the 
     await browser.setViewport(1440, 900);
     await browser.navigate(`${url}/`);
     const state = await browser.evaluate(readAtmosphere);
-    assert.equal(state.layerCount, 5);
+    assert.equal(state.layerCount, 4);
+    assert.equal(state.gridPresent, false);
     assert.equal(state.allPointerNone, true);
     assert.equal(state.visualVisible, true, 'hero system visual should show on desktop');
     assert.equal(state.floatCount, 4, 'hero should show four floating cards');
@@ -82,7 +84,8 @@ test('browser: mobile hero keeps ambient layers, hides decorative visual, readab
     await browser.setViewport(390, 844);
     await browser.navigate(`${url}/`);
     const state = await browser.evaluate(readAtmosphere);
-    assert.equal(state.layerCount, 5);
+    assert.equal(state.layerCount, 4);
+    assert.equal(state.gridPresent, false);
     assert.equal(state.allPointerNone, true);
     assert.equal(state.visualVisible, false, 'decorative hero visual should stay hidden on mobile');
     assert.ok(state.scrollWidth <= state.viewportWidth + 1, `horizontal overflow: ${state.scrollWidth} > ${state.viewportWidth}`);

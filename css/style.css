@@ -482,7 +482,6 @@ section[id] {
     --hero-ink: #281509;
     --hero-muted: #5A3E2B;
     --hero-rule: rgba(40, 21, 9, 0.1);
-    --hero-grid-line: rgba(40, 21, 9, 0.045);
     --hero-card-bg: #FFFDF9;
     --hero-card-border: #E8D9C8;
     --hero-panel-bg: rgba(255, 253, 249, 0.96);
@@ -503,7 +502,6 @@ section[id] {
     --hero-ink: #FFF8EF;
     --hero-muted: #E7D8C8;
     --hero-rule: rgba(255, 248, 239, 0.12);
-    --hero-grid-line: rgba(255, 248, 239, 0.045);
     --hero-card-bg: #221813;
     --hero-card-border: #3D2D24;
     --hero-panel-bg: rgba(34, 24, 19, 0.96);
@@ -533,14 +531,6 @@ section[id] {
     letter-spacing: -0.03em;
     color: var(--text-primary);
     margin-bottom: 0.625rem;
-}
-
-.hero-title {
-    font-size: clamp(1.125rem, 2.5vw, 1.375rem);
-    font-weight: 600;
-    color: var(--text-secondary);
-    margin-bottom: 1.125rem;
-    line-height: 1.35;
 }
 
 .hero-accent {
@@ -1037,7 +1027,7 @@ html.portrait-lightbox-open body {
 .project-card {
     display: flex;
     flex-direction: column;
-    flex: 0 0 clamp(17rem, 32vw, 27rem);
+    flex: 0 0 clamp(18rem, 34vw, 29rem);
     margin-inline-start: -3.5rem;
     min-width: 0;
     background: var(--bg-primary);
@@ -1090,19 +1080,13 @@ html.portrait-lightbox-open body {
     align-items: center;
     justify-content: center;
     padding: 1.5rem;
-    background:
-        linear-gradient(to right, rgba(37, 99, 235, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(37, 99, 235, 0.06) 1px, transparent 1px),
-        var(--bg-secondary);
-    background-size: 24px 24px;
+    background: var(--bg-secondary);
+    background-image: none;
 }
 
 .project-media--infra {
-    background:
-        linear-gradient(to right, rgba(124, 58, 237, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(124, 58, 237, 0.06) 1px, transparent 1px),
-        var(--bg-secondary);
-    background-size: 24px 24px;
+    background: var(--bg-secondary);
+    background-image: none;
 }
 
 .blueprint-panel {
@@ -1294,20 +1278,6 @@ html.portrait-lightbox-open body {
     margin-top: auto;
     padding-top: 1rem;
     border-top: 1px solid var(--border-light);
-}
-
-.projects-footnote {
-    text-align: center;
-    margin-top: 2rem;
-    font-size: 0.9375rem;
-    color: var(--text-secondary);
-}
-
-.projects-footnote a {
-    color: var(--primary);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
 }
 
 /* ============================================
@@ -2294,18 +2264,6 @@ html.portrait-lightbox-open body {
     pointer-events: none;
 }
 
-.hero-grid-pattern {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image:
-        linear-gradient(var(--hero-grid-line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--hero-grid-line) 1px, transparent 1px);
-    background-size: 44px 44px;
-    -webkit-mask-image: radial-gradient(ellipse 80% 85% at 62% 45%, #000 12%, transparent 78%);
-    mask-image: radial-gradient(ellipse 80% 85% at 62% 45%, #000 12%, transparent 78%);
-}
-
 .hero-bloom {
     position: absolute;
     border-radius: 50%;
@@ -2384,13 +2342,7 @@ html.portrait-lightbox-open body {
     font-size: clamp(2.05rem, 5.4vw, 3.45rem);
     line-height: 1.1;
     color: var(--hero-ink);
-}
-
-.hero-title {
-    font-size: clamp(1rem, 1.8vw, 1.2rem);
-    font-weight: 600;
-    color: var(--hero-muted);
-    line-height: 1.45;
+    margin-bottom: 1.5rem;
 }
 
 .hero-description {
@@ -4170,7 +4122,6 @@ html.portrait-lightbox-open body {
         aspect-ratio: auto;
         min-height: 15rem;
         padding: 1.35rem 1.15rem;
-        background-size: 20px 20px;
     }
 
     .blueprint-panel {
@@ -4212,14 +4163,6 @@ html.portrait-lightbox-open body {
         max-width: 28ch;
         font-size: 0.78rem;
         line-height: 1.45;
-    }
-
-    .projects-footnote {
-        margin-top: 1.75rem;
-        padding-inline: 0.25rem;
-        font-size: 0.875rem;
-        line-height: 1.6;
-        text-wrap: balance;
     }
 }
 

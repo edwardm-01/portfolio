@@ -33,19 +33,19 @@ const reducedMotionBlock = css.slice(css.indexOf('@media (prefers-reduced-motion
 
 test('hero backdrop layers are ordered, one aria-hidden composition', () => {
     assert.match(backdrop, /^<div class="hero-backdrop" aria-hidden="true">/);
-    assert.match(backdrop, /class="hero-grid-pattern"/);
+    assert.doesNotMatch(backdrop, /hero-grid-pattern/);
     assert.match(backdrop, /class="hero-bloom hero-bloom--one"/);
     assert.match(backdrop, /class="hero-bloom hero-bloom--two"/);
     assert.match(backdrop, /class="hero-bloom hero-bloom--three"/);
     assert.match(backdrop, /class="hero-noise"/);
-    const order = ['hero-grid-pattern', 'hero-bloom--one', 'hero-bloom--two', 'hero-bloom--three', 'hero-noise'];
+    const order = ['hero-bloom--one', 'hero-bloom--two', 'hero-bloom--three', 'hero-noise'];
     const positions = order.map(name => backdrop.indexOf(name));
     assert.ok(positions.every(position => position !== -1), `missing layer in order: ${order.filter((_, index) => positions[index] === -1).join(', ')}`);
     assert.deepEqual([...positions].sort((a, b) => a - b), positions, 'backdrop layers should be back-to-front');
-    assert.doesNotMatch(backdrop, /hero-spotlight|hero-vignette|hero-aurora|hero-signal-map|hero-dot-pattern|hero-horizon-glow|hero-gradient-layer/);
+    assert.doesNotMatch(backdrop, /hero-grid-pattern|hero-spotlight|hero-vignette|hero-aurora|hero-signal-map|hero-dot-pattern|hero-horizon-glow|hero-gradient-layer/);
 });
 
-test('hero atmosphere styles define warm grid, blooms and decorative noise', () => {
+test('hero atmosphere styles define warm blooms and decorative noise without a square grid', () => {
     assert.match(css, /hero-bloom-drift|hero-float/, 'hero motion keyframes should exist');
 
     const bloomRule = css.match(/\.hero-bloom\s*\{([^}]*)\}/);
@@ -53,10 +53,8 @@ test('hero atmosphere styles define warm grid, blooms and decorative noise', () 
     assert.match(bloomRule[1], /position:\s*absolute/);
     assert.match(bloomRule[1], /pointer-events:\s*none/);
 
-    const gridRule = css.match(/\.hero-grid-pattern\s*\{([^}]*)\}/);
-    assert.ok(gridRule, '.hero-grid-pattern rule missing');
-    assert.match(gridRule[1], /linear-gradient/);
-    assert.match(gridRule[1], /pointer-events:\s*none/);
+    assert.doesNotMatch(css, /\.hero-grid-pattern\s*\{/, 'hero square grid CSS should be removed');
+    assert.doesNotMatch(css, /--hero-grid-line\s*:/, 'unused hero grid line variables should be removed');
 
     const noiseRule = css.match(/\.hero-noise\s*\{([^}]*)\}/);
     assert.ok(noiseRule, '.hero-noise rule missing');

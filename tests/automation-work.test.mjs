@@ -62,8 +62,10 @@ test('automation is reflected in metadata and JSON-LD', () => {
     assert.ok(service.serviceType.some(item => /automation/i.test(item)), 'serviceType should include automation');
 });
 
-test('hero service line includes automation', () => {
-    assert.match(html, /class="hero-title">Business websites &middot; Custom software &middot; Automation &middot; IT support &amp; networks/);
+test('hero omits the redundant service line while automation stays in services and metadata', () => {
+    assert.doesNotMatch(html, /class="hero-title"/);
+    assert.doesNotMatch(html, /Business websites &middot; Custom software &middot; Automation &middot; IT support &amp; networks/);
+    assert.match(html, /id="service-automation"/);
 });
 
 test('Work replaces Our Work in primary navigation and footer on every page', () => {

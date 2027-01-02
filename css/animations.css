@@ -58,11 +58,10 @@
 
 /* Staggered hero entrance */
 .hero-name { animation: hero-rise-in 0.7s var(--ease-out) both; animation-delay: 0.02s; }
-.hero-title { animation: hero-rise-in 0.7s var(--ease-out) both; animation-delay: 0.1s; }
-.hero-description { animation: hero-rise-in 0.7s var(--ease-out) both; animation-delay: 0.18s; }
-.hero-buttons { animation: hero-rise-in 0.7s var(--ease-out) both; animation-delay: 0.26s; }
-.hero-facts { animation: hero-rise-in 0.7s var(--ease-out) both; animation-delay: 0.34s; }
-.hero-visual { animation: hero-rise-in 0.9s var(--ease-out) both; animation-delay: 0.22s; }
+.hero-description { animation: hero-rise-in 0.7s var(--ease-out) both; animation-delay: 0.1s; }
+.hero-buttons { animation: hero-rise-in 0.7s var(--ease-out) both; animation-delay: 0.18s; }
+.hero-facts { animation: hero-rise-in 0.7s var(--ease-out) both; animation-delay: 0.26s; }
+.hero-visual { animation: hero-rise-in 0.9s var(--ease-out) both; animation-delay: 0.2s; }
 
 @media (prefers-reduced-motion: reduce) {
     .hero-rotator,
@@ -75,7 +74,6 @@
     .hero-bloom--two,
     .hero-bloom--three,
     .hero-name,
-    .hero-title,
     .hero-description,
     .hero-buttons,
     .hero-facts,

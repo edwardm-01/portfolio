@@ -7,6 +7,7 @@ import { findChromium, launchBrowser, startStaticServer } from './helpers/cdp.mj
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'css/style.css'), 'utf8');
+const html = readFileSync(join(root, 'index.html'), 'utf8');
 
 function cssBlocks(source, headerPattern) {
     const blocks = [];
@@ -28,6 +29,23 @@ function cssBlocks(source, headerPattern) {
     }
     return blocks;
 }
+
+test('work section drops the footnote and project cards drop square grid backgrounds', () => {
+    assert.doesNotMatch(html, /projects-footnote|More code, experiments/);
+
+    for (const selector of ['.project-media--blueprint', '.project-media--infra']) {
+        const rules = css.match(new RegExp(`${selector.replace('.', '\\.')}\\s*\\{[^}]*\\}`, 'g')) || [];
+        assert.ok(rules.length > 0, `${selector} rule missing`);
+        for (const rule of rules) {
+            assert.doesNotMatch(rule, /linear-gradient/, `${selector} must not draw square grid lines`);
+            assert.doesNotMatch(rule, /background-size\s*:\s*\d+px\s+\d+px/, `${selector} must not tile a grid`);
+        }
+    }
+
+    const mobileBlock = cssBlocks(css, '@media \\(max-width: 1023px\\)')
+        .find(block => /\.projects-grid\s*\{/.test(block) && /\.project-card::after/.test(block));
+    assert.doesNotMatch(mobileBlock, /background-size\s*:\s*\d+px\s+\d+px/, 'mobile blueprint media must not tile a grid');
+});
 
 test('mobile and tablet project styles switch the fanned deck to a stacked, fully visible case-file layout', () => {
     const mobileBlock = cssBlocks(css, '@media \\(max-width: 1023px\\)')
@@ -110,10 +128,15 @@ const readProjects = `(() => {
             right: cardRect.right,
             width: cardRect.width,
             height: cardRect.height,
+            layoutWidth: card.offsetWidth,
+            zIndex: cardStyle.zIndex,
+            position: cardStyle.position,
             rotate: cardStyle.rotate,
             marginInlineStart: parseFloat(cardStyle.marginInlineStart || '0'),
             mediaPosition: getComputedStyle(media).position,
             mediaHeight: media.getBoundingClientRect().height,
+            mediaBackgroundImage: getComputedStyle(media).backgroundImage,
+            mediaBackgroundSize: getComputedStyle(media).backgroundSize,
             bodyPosition: bodyStyle.position,
             bodyHeight: bodyRect.height,
             afterTransform: getComputedStyle(card, '::after').transform,
@@ -149,9 +172,11 @@ const readProjects = `(() => {
         gridWidth: gridRect.width,
         containerLeft: containerRect.left,
         containerRight: containerRect.right,
+        footnotePresent: Boolean(section.querySelector('.projects-footnote')),
         cards,
         madeVisible,
         scrollWidth: document.documentElement.scrollWidth,
+        docClientWidth: document.documentElement.clientWidth,
         innerWidth,
         innerHeight
     };
@@ -248,22 +273,78 @@ test('browser: projects stack centered and fully readable on 768px tablets', { s
     }
 });
 
-test('browser: desktop keeps the horizontal fanned project deck from 1024px', { skip: skipReason }, async () => {
-    for (const [width, height] of [[1024, 900], [1440, 900]]) {
+test('browser: desktop keeps the layered fanned deck with slightly larger cards and no square grids', { skip: skipReason }, async () => {
+    for (const [width, height, minBasis, maxBasis] of [
+        [1024, 900, 338, 358],
+        [1280, 900, 425, 445],
+        [1440, 900, 456, 472],
+        [1920, 1000, 456, 472],
+        [2560, 1100, 456, 472]
+    ]) {
         await browser.setViewport(width, height);
-        await browser.navigate(`${url}/`);
+        await browser.navigate(`${url}/?work=${width}`);
+        await browser.evaluate(`(() => {
+            document.documentElement.style.scrollBehavior = 'auto';
+            document.querySelector('#work').scrollIntoView({ block: 'center' });
+        })()`);
+        let settled = false;
+        for (let attempt = 0; attempt < 60 && !settled; attempt++) {
+            await new Promise(resolve => setTimeout(resolve, 100));
+            settled = await browser.evaluate(`(() => {
+                const cards = [...document.querySelectorAll('#work .project-card')];
+                return cards.every(card => {
+                    const style = getComputedStyle(card);
+                    if (!card.classList.contains('is-revealed') || Number.parseFloat(style.opacity) < 0.99) return false;
+                    const m = new DOMMatrixReadOnly(style.transform === 'none' ? 'matrix(1,0,0,1,0,0)' : style.transform);
+                    return Math.abs(m.a - 1) < 0.001 && Math.abs(m.d - 1) < 0.001 && Math.abs(m.e) < 0.5 && Math.abs(m.f) < 0.5;
+                });
+            })()`);
+        }
+        assert.ok(settled, `${width}px project cards should finish their reveal transition`);
         const state = await browser.evaluate(readProjects);
 
-        assert.equal(state.display, 'flex', `${width}px should use the horizontal deck`);
-        assert.equal(state.overflowX, 'auto', `${width}px should allow horizontal deck scrolling`);
+        assert.equal(state.display, 'flex', `${width}px should restore the horizontal fanned deck`);
+        assert.equal(state.overflowX, 'auto', `${width}px should allow horizontal deck scrolling when needed`);
+        assert.equal(state.footnotePresent, false, `${width}px GitHub footnote should stay removed`);
         assert.equal(state.cards.length, 3);
-        assert.ok(state.cards[0].width < state.gridWidth * 0.45, `${width}px desktop cards should stay compact inside the horizontal deck`);
-        assert.notEqual(state.cards[1].rotate, 'none', `${width}px desktop fanned rotation should remain`);
-        assert.notEqual(state.cards[1].mediaPosition, 'relative', `${width}px desktop must not receive the mobile media override`);
+        assert.ok(state.scrollWidth <= state.docClientWidth + 1, `${width}px page should not overflow horizontally: ${state.scrollWidth} > ${state.docClientWidth}`);
+
+        state.cards.forEach((card, index) => {
+            assert.ok(card.layoutWidth >= minBasis && card.layoutWidth <= maxBasis, `${width}px card ${index + 1} should be slightly larger than before but bounded (got ${card.layoutWidth})`);
+            assert.notEqual(card.rotate, 'none', `${width}px card ${index + 1} fanned rotation should remain`);
+            assert.notEqual(card.rotate, '0deg', `${width}px card ${index + 1} should be tilted at rest`);
+            assert.equal(card.marginInlineStart, index === 0 ? 0 : -56, `${width}px card ${index + 1} should overlap like the original deck`);
+            assert.ok(!card.mediaBackgroundImage.includes('linear-gradient'), `${width}px card ${index + 1} media should not have square grid gradients`);
+            assert.notEqual(card.mediaBackgroundSize, '24px 24px', `${width}px card ${index + 1} should not tile a 24px grid`);
+            assert.notEqual(card.mediaBackgroundSize, '20px 20px', `${width}px card ${index + 1} should not tile a 20px grid`);
+            if (state.hoverHover) {
+                assert.equal(card.mediaPosition, 'absolute', `${width}px desktop interactive media should retain its overlay treatment`);
+                assert.equal(card.bodyPosition, 'absolute', `${width}px desktop interactive body should retain its overlay treatment`);
+            }
+        });
+
         if (state.hoverHover) {
-            assert.equal(state.cards[1].mediaPosition, 'absolute', `${width}px desktop interactive media should retain its overlay treatment`);
-        } else {
-            assert.equal(state.cards[1].mediaPosition, 'static', `${width}px non-hover desktop should keep the base media flow`);
+            const target = await browser.evaluate(`(() => {
+                const card = document.querySelectorAll('#work .project-card')[1];
+                const r = card.getBoundingClientRect();
+                return { x: Math.round(r.left + r.width * 0.45), y: Math.round(r.top + r.height * 0.35) };
+            })()`);
+            await browser.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: target.x, y: target.y });
+            await new Promise(resolve => setTimeout(resolve, 800));
+            const hovered = await browser.evaluate(`(() => {
+                const card = document.querySelectorAll('#work .project-card')[1];
+                const overview = card.querySelector('.project-overview');
+                return {
+                    zIndex: getComputedStyle(card).zIndex,
+                    rotate: getComputedStyle(card).rotate,
+                    overviewOpacity: Number.parseFloat(getComputedStyle(overview).opacity)
+                };
+            })()`);
+            await browser.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 });
+
+            assert.equal(hovered.zIndex, '10', `${width}px hovered card should lift above its neighbours`);
+            assert.ok(hovered.rotate === '0deg' || hovered.rotate === 'none', `${width}px hovered card should straighten on hover`);
+            assert.ok(hovered.overviewOpacity > 0.99, `${width}px hovered card should reveal its details on hover`);
         }
     }
 });
